@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Armchair, Bath, BedDouble, Car, ChevronRight, Clock, MapPin, MessageCircle, Pencil, Trash2 } from "lucide-react";
+import { Armchair, Bath, BedDouble, Car, ChevronRight, Clock, House, MapPin, MessageCircle, Pencil, Ruler, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { buttonClasses } from "@/components/ui/button-styles";
@@ -17,6 +17,7 @@ import { ImageGallery } from "../components/ImageGallery";
 import { ListingPrice } from "../components/ListingCard";
 import { ShareButton } from "../components/ShareButton";
 import { SimilarListings } from "../components/SimilarListings";
+import { formatArea, POSSESSION_LABELS, PROPERTY_AGE_LABELS, PROPERTY_TYPE_LABELS, TENANT_LABELS } from "../listing-details";
 import { useDeleteListing, useListing } from "../listings.api";
 
 function DetailsSkeleton() {
@@ -70,6 +71,42 @@ function OwnerActions({ listing }: { listing: Listing }) {
   );
 }
 
+function ListingTerms({ listing }: { listing: Listing }) {
+  const isRental = listing.type === "rent";
+  const terms = isRental
+    ? [
+        { label: "Security deposit", value: listing.deposit != null && formatPrice(listing.deposit) },
+        { label: "Monthly maintenance", value: listing.maintenance != null && (listing.maintenance === 0 ? "Included in rent" : formatPrice(listing.maintenance)) },
+        { label: "Available from", value: listing.availableFrom && (
+          <time dateTime={listing.availableFrom.slice(0, 10)}>
+            {new Date(listing.availableFrom).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" })}
+          </time>
+        ) },
+        { label: "Preferred tenants", value: listing.preferredTenants && TENANT_LABELS[listing.preferredTenants] },
+      ]
+    : [
+        { label: "Possession status", value: listing.possession && POSSESSION_LABELS[listing.possession] },
+        { label: "Property age", value: listing.propertyAge && PROPERTY_AGE_LABELS[listing.propertyAge] },
+        { label: "Price negotiable", value: listing.negotiable != null && (listing.negotiable ? "Yes" : "No") },
+      ];
+  const visibleTerms = terms.filter(({ value }) => value);
+  if (visibleTerms.length === 0) return null;
+
+  return (
+    <section>
+      <h2 className="text-xl font-semibold">{isRental ? "Rental details" : "Sale details"}</h2>
+      <dl className="mt-3 grid grid-cols-2 gap-4 rounded-2xl bg-white p-4 ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+        {visibleTerms.map(({ label, value }) => (
+          <div key={label}>
+            <dt className="text-sm text-zinc-500">{label}</dt>
+            <dd className="mt-1 text-sm font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default function ListingDetailsPage() {
   const { id = "" } = useParams();
   const user = useCurrentUser();
@@ -101,6 +138,8 @@ export default function ListingDetailsPage() {
   const typeLabel = listing.type === "rent" ? "For rent" : "For sale";
 
   const facts = [
+    ...(listing.propertyType ? [{ icon: House, label: PROPERTY_TYPE_LABELS[listing.propertyType] }] : []),
+    ...(listing.area != null ? [{ icon: Ruler, label: formatArea(listing.area) }] : []),
     { icon: BedDouble, label: plural(listing.bedrooms, "bedroom") },
     { icon: Bath, label: plural(listing.bathrooms, "bathroom") },
     { icon: Car, label: listing.parking ? "Parking spot" : "No parking" },
@@ -118,7 +157,7 @@ export default function ListingDetailsPage() {
   );
 
   return (
-    <div className="container-page animate-fade-in py-6 pb-28 lg:pb-8">
+    <div className="container-page py-6 pb-28 lg:pb-8">
       {/* Breadcrumbs */}
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1 text-sm text-zinc-500">
         <Link to="/search" className="hover:text-zinc-900 dark:hover:text-white">Explore</Link>
@@ -152,7 +191,7 @@ export default function ListingDetailsPage() {
             </p>
           </div>
 
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {facts.map(({ icon: Icon, label }) => (
               <li key={label} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
                 <Icon className="size-5 text-brand-600 dark:text-brand-400" />
@@ -165,6 +204,8 @@ export default function ListingDetailsPage() {
             <h2 className="text-xl font-semibold">About this home</h2>
             <p className="mt-3 leading-relaxed whitespace-pre-line text-zinc-700 dark:text-zinc-300">{listing.description}</p>
           </section>
+
+          <ListingTerms listing={listing} />
 
           {listing.type === "sale" && <EmiCalculator price={listing.offer ? listing.discountPrice : listing.price} />}
         </div>

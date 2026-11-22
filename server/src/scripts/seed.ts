@@ -8,7 +8,7 @@ import { EnquiryModel } from "../features/enquiries/enquiry.model.js";
 import { ListingModel } from "../features/listings/listing.model.js";
 import { avatarFor, UserModel } from "../features/users/user.model.js";
 import { hashPassword } from "../utils/password.js";
-import { ENQUIRIES, LISTINGS, OWNERS, photosFor, SAVED_BY_DEMO } from "./seed-data.js";
+import { DETAILS, ENQUIRIES, LISTINGS, OWNERS, photosFor, SAVED_BY_DEMO } from "./seed-data.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -34,8 +34,22 @@ async function seed() {
   const listings = await ListingModel.insertMany(
     LISTINGS.map(({ ownerIndex, daysAgo, ...listing }, i) => {
       const listedAt = new Date(now - daysAgo * DAY_MS);
+      const details = DETAILS[i]!;
+      if (("rent" in details) !== (listing.type === "rent")) throw new Error(`Seed details don't match type for "${listing.title}"`);
+      const typeFields =
+        "rent" in details
+          ? {
+              deposit: details.rent.deposit,
+              maintenance: details.rent.maintenance,
+              availableFrom: new Date(now + details.rent.availableInDays * DAY_MS),
+              preferredTenants: details.rent.preferredTenants,
+            }
+          : details.sale;
       return {
         ...listing,
+        propertyType: details.propertyType,
+        area: details.area,
+        ...typeFields,
         images: photosFor(i),
         owner: owners[ownerIndex]!._id,
         createdAt: listedAt,

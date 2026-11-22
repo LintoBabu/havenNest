@@ -13,22 +13,22 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 
 ![Home page](docs/screenshots/home.jpg)
 
-| Search with filters (dark mode) | Listing details |
+| Family-friendly apartments (dark mode) | Rental listing details |
 |---|---|
 | ![Search page in dark mode](docs/screenshots/search-dark.jpg) | ![Listing page](docs/screenshots/listing.jpg) |
 
 ## ✨ Features
 
 - **Home page:** hero search, special offers, **browse by city** tiles with live counts, latest rentals and sales.
-- **Browse and search:** keyword search across title, description and address. You can filter by rent or buy, offers, parking and furnished, sort by date or price, and load more results. Filters live in the URL, so every search can be shared.
-- **Listing pages:** gap-free photo grid with a full-screen viewer, key facts, "Posted 2 weeks ago", save (♥), native share on phones, a home-loan **EMI calculator** for homes for sale, in-app **enquiries** to the owner, "More homes in <city>", and a sticky price bar on phones.
-- **Owner tools:** create and edit listings with drag-and-drop photo upload (pick any photo as the cover) and live form validation. You can also delete a listing, with a confirmation step.
-- **Accounts:** sign up (with a live password-strength meter), sign in, one-click **demo account**, and optional Google sign-in. Illustrated avatars by default, or upload your own photo.
+- **Browse and search.** Search by title, description or address. Filter by rent or sale, property type, family-friendly rentals, offers, parking or furnishing. Sort by date or price and load more results. The URL preserves filters for sharing.
+- **Listing cards and details.** Cards show property type, built-up area and a deposit or possession summary. Detail pages include the full rent or sale terms, a photo gallery, saving and sharing, owner enquiries, similar homes, and an EMI calculator for sales.
+- **Owner tools.** Create and edit apartments, houses, villas or studios with a built-up area in sq ft. Rental listings have fields for the deposit, monthly maintenance, availability and preferred tenants. Sale listings have fields for price negotiation, possession and property age. Owners can upload photos by drag and drop, choose a cover, and delete listings with confirmation.
+- **Accounts.** Sign up with a live password-strength meter, sign in with a one-click demo account, or configure optional Google sign-in. The desktop sign-in and sign-up pages rotate property photos. Accounts start with an illustrated avatar and support photo uploads.
 - **Profile dashboard:** cover header, listing stats, and tabs for *My listings*, *Account* and *Security*. Changing your password requires your current one, and deleting your account also removes your listings.
 - **Made for India:** prices in rupees with Indian digit grouping (₹1,45,00,000), shown as lakh and crore on cards (₹45 L, ₹1.2 Cr).
 - **Polished UI:** responsive down to phone size, light/dark/system theme without a flash on load, accessible Radix dropdowns, account menu and dialogs, ₹ price inputs with live Indian formatting, steppers, skeleton loaders and toasts.
-- **Fast:** every photo is served at the size it's shown (WebP/AVIF through responsive `srcset`), off-screen images load lazily, a listing opens instantly from the card you hovered, pages are code-split, and React Compiler memoizes components automatically.
-- **Realistic demo data:** `pnpm seed` creates 24 homes across Kerala, Bengaluru and Chennai from 4 owners, with photos and rupee prices.
+- **Loading behavior.** Search requests the first page while the route code loads and keeps the current cards visible when filters change. Responsive photos use CDN resizing on supported hosts, and cards below the first result use native lazy loading. Sign-in and sign-up skip their slideshow downloads on smaller screens.
+- **Realistic demo data.** `pnpm seed` creates 24 homes across Kerala, Bengaluru and Chennai from four owners, with photos, rupee prices, built-up areas, and rental or sale terms.
 
 ## 🧱 Tech stack
 
@@ -61,7 +61,7 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 │   │   │   └── listings/       listing.model / .schemas / .controller / .routes
 │   │   ├── middleware/         requireAuth, validateBody, errorHandler
 │   │   └── scripts/seed.ts
-│   └── tests/                  65 API tests
+│   └── tests/                  API integration tests
 ├── docker-compose.yml          local MongoDB
 └── .github/workflows/ci.yml    type check, lint, test, build
 ```
@@ -77,7 +77,7 @@ All responses are JSON. Errors always look like `{ "success": false, "statusCode
 | `POST` | `/api/auth/google` | | Sign in with a Google profile |
 | `POST` | `/api/auth/sign-out` | | Clear the session cookie |
 | `GET` | `/api/auth/me` | ✅ | The signed-in user |
-| `GET` | `/api/listings` | | Search: `q`, `type`, `offer`, `parking`, `furnished`, `sort`, `page`, `limit` |
+| `GET` | `/api/listings` | | Search with `q`, `type`, `propertyType`, `tenants`, `offer`, `parking`, `furnished`, `sort`, `page` and `limit` |
 | `GET` | `/api/listings/:id` | | One listing |
 | `POST` | `/api/listings` | ✅ | Create a listing |
 | `PATCH` | `/api/listings/:id` | ✅ owner | Update a listing |
@@ -93,6 +93,18 @@ All responses are JSON. Errors always look like `{ "success": false, "statusCode
 | `GET` | `/api/enquiries/received` · `/sent` | ✅ | Your enquiry inbox and outbox |
 | `POST` | `/api/enquiries/:id/read` | ✅ recipient | Mark an enquiry as read |
 | `POST` | `/api/uploads` | ✅ | Upload an image (`multipart`, field `image`, ≤ 2 MB) |
+
+### Listing fields and filters
+
+| Applies to | Fields |
+|---|---|
+| All new listings | `propertyType` accepts `apartment`, `house`, `villa` or `studio`. `area` is a whole number from 100 to 100,000 sq ft. |
+| Rent | `deposit` and monthly `maintenance` are whole rupee amounts. `availableFrom` accepts a date such as `2026-12-01` or `null` to reset to the current date in India. `preferredTenants` accepts `any`, `family`, `bachelors` or `company`. Omitted values on creation default to ₹0, ₹0, today and `any`. |
+| Sale | `negotiable` is a boolean. `possession` accepts `ready` or `under-construction`. `propertyAge` accepts `new`, `under-5`, `5-10` or `10-plus`. Omitted values on creation default to `false`, `ready` and `new`. |
+
+Switching between rent and sale clears the fields from the former listing type. Older listings can still be browsed when their property type or area is missing. The edit form asks the owner to fill in those fields before saving. If one update commits while another is saving an older version of the same listing, the older update receives `409 Conflict`.
+
+For example, `GET /api/listings?type=rent&propertyType=apartment&tenants=family` returns apartments whose owners selected either `family` or `any`. The API also supports `tenants=bachelors` and `tenants=company` for rental searches.
 
 ## 🚀 Getting started
 
@@ -110,6 +122,8 @@ pnpm dev                             # API on :3000, app on http://localhost:517
 ```
 
 Demo login after seeding: **demo@havennest.dev / demo1234**
+
+Re-running `pnpm seed` replaces listings and enquiries associated with the demo owners. Use it with a development database.
 
 ### Optional services
 

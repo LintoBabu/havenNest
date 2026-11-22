@@ -13,6 +13,12 @@ export type PublicUser = Pick<User, "_id" | "username" | "email" | "avatar">;
 
 export type ListingType = "rent" | "sale";
 
+export const PROPERTY_TYPES = ["apartment", "house", "villa", "studio"] as const;
+export type PropertyType = (typeof PROPERTY_TYPES)[number];
+export const TENANT_TYPES = ["any", "family", "bachelors", "company"] as const;
+export const POSSESSION_STATUSES = ["ready", "under-construction"] as const;
+export const PROPERTY_AGES = ["new", "under-5", "5-10", "10-plus"] as const;
+
 export type Listing = {
   _id: string;
   title: string;
@@ -27,12 +33,22 @@ export type Listing = {
   furnished: boolean;
   parking: boolean;
   images: string[];
+  propertyType?: PropertyType;
+  area?: number;
+  deposit?: number;
+  maintenance?: number;
+  availableFrom?: string;
+  preferredTenants?: (typeof TENANT_TYPES)[number];
+  negotiable?: boolean;
+  possession?: (typeof POSSESSION_STATUSES)[number];
+  propertyAge?: (typeof PROPERTY_AGES)[number];
   owner: string;
   createdAt: string;
   updatedAt: string;
 };
 
-export type ListingInput = Omit<Listing, "_id" | "owner" | "createdAt" | "updatedAt">;
+export type ListingInput = Omit<Listing, "_id" | "owner" | "createdAt" | "updatedAt" | "propertyType" | "area" | "availableFrom"> &
+  Required<Pick<Listing, "propertyType" | "area">> & { availableFrom?: string | null };
 
 export type ListingSort = "newest" | "oldest" | "price_asc" | "price_desc";
 
@@ -42,6 +58,8 @@ export type ListingSearchParams = {
   offer: boolean;
   furnished: boolean;
   parking: boolean;
+  propertyType: "all" | PropertyType;
+  tenants?: "family";
   sort: ListingSort;
 };
 

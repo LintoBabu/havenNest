@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { LISTING_TYPES, MAX_IMAGES } from "./listing.model.js";
+import {
+  LISTING_TYPES,
+  MAX_IMAGES,
+  POSSESSION,
+  PROPERTY_AGES,
+  PROPERTY_TYPES,
+  TENANT_TYPES,
+} from "./listing.model.js";
 
 const ListingFields = z.object({
   title: z
@@ -25,6 +32,21 @@ const ListingFields = z.object({
     .array(z.url("Each image must be a URL"))
     .min(1, "At least one image is required")
     .max(MAX_IMAGES, `At most ${MAX_IMAGES} images are allowed`),
+
+  // Both
+  propertyType: z.enum(PROPERTY_TYPES, { error: "Choose a property type" }),
+  area: z.coerce.number().int("Area must be a whole number").min(100, "Area must be at least 100 sq ft").max(100_000, "Area is too large"),
+
+  // Rent only (ignored on sale listings)
+  deposit: z.coerce.number().int().min(0, "Deposit cannot be negative").max(100_000_000).optional(),
+  maintenance: z.coerce.number().int().min(0, "Maintenance cannot be negative").max(10_000_000).optional(),
+  availableFrom: z.coerce.date({ error: "Enter a valid date" }).nullable().optional(),
+  preferredTenants: z.enum(TENANT_TYPES, { error: "Choose who can rent" }).optional(),
+
+  // Sale only (ignored on rent listings)
+  negotiable: z.boolean().optional(),
+  possession: z.enum(POSSESSION, { error: "Choose a possession status" }).optional(),
+  propertyAge: z.enum(PROPERTY_AGES, { error: "Choose the property age" }).optional(),
 });
 
 type ListingFieldsInput = z.infer<typeof ListingFields>;
@@ -51,6 +73,9 @@ export const SearchListingsSchema = z.object({
   offer: flag,
   furnished: flag,
   parking: flag,
+  propertyType: z.enum(["all", ...PROPERTY_TYPES]).optional().default("all"),
+  /** Rentals open to this kind of tenant (listings marked "any" match too). */
+  tenants: z.enum(TENANT_TYPES).optional(),
   sort: z.enum(["newest", "oldest", "price_asc", "price_desc"]).optional().default("newest"),
   limit: z.coerce.number().int().min(1).max(50).optional().default(12),
   page: z.coerce.number().int().min(1).max(1000).optional().default(1),

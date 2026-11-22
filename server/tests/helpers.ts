@@ -40,6 +40,8 @@ export const validListing = (overrides: Record<string, unknown> = {}) => ({
   furnished: true,
   parking: false,
   images: ["https://example.com/1.jpg"],
+  propertyType: "apartment",
+  area: 1100,
   ...overrides,
 });
 

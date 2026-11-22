@@ -6,7 +6,8 @@ import { formatPrice, formatPriceShort } from "@/lib/utils";
 import type { Listing } from "@/types/api";
 import { ListingCard } from "./components/ListingCard";
 import { listingFormSchema, EMPTY_LISTING } from "./listing.schema";
-import { listingKeys, toSearchQuery } from "./listings.api";
+import { toSearchQuery } from "./listing-search";
+import { listingKeys } from "./listings.api";
 
 const listing: Listing = {
   _id: "abc123",
@@ -37,6 +38,11 @@ describe("toSearchQuery", () => {
       "q=kochi&type=rent&offer=true&sort=price_asc",
     );
   });
+
+  it("sends the property type and family rental filters", () => {
+    const query = new URLSearchParams(toSearchQuery({ type: "rent", propertyType: "villa", tenants: "family" }));
+    expect(Object.fromEntries(query)).toEqual({ type: "rent", propertyType: "villa", tenants: "family" });
+  });
 });
 
 function renderCard(card: Listing = listing) {
@@ -52,6 +58,12 @@ function renderCard(card: Listing = listing) {
 }
 
 describe("ListingCard", () => {
+  it("shows property type, area and possession on a sale card", () => {
+    renderCard({ ...listing, type: "sale", propertyType: "villa", area: 1850, possession: "under-construction" });
+    expect(screen.getByRole("link")).toHaveTextContent("Villa · 1,850 sq ft");
+    expect(screen.getByText("Under construction")).toBeInTheDocument();
+  });
+
   it("shows the discounted monthly price in rupees, the original price and an offer badge", () => {
     renderCard();
     expect(screen.getByRole("link")).toHaveAttribute("href", "/listings/abc123");
@@ -87,10 +99,22 @@ describe("Indian price formatting", () => {
 });
 
 describe("listingFormSchema", () => {
-  const valid = { ...EMPTY_LISTING, price: 25000, title: "A lovely family home", description: "Spacious and bright, near schools.", address: "Kochi", images: ["https://x/y.jpg"] };
+  const valid = { ...EMPTY_LISTING, price: 25000, title: "A lovely family home", description: "Spacious and bright, near schools.", address: "Kochi", images: ["https://x/y.jpg"], propertyType: "apartment", area: 1200 };
 
   it("accepts a complete listing", () => {
     expect(listingFormSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("requires a property type and a valid area", () => {
+    const result = listingFormSchema.safeParse({ ...valid, propertyType: undefined, area: 99 });
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([["propertyType"], ["area"]]);
+  });
+
+  it("validates only the fields for the selected listing type", () => {
+    const sale = listingFormSchema.parse({ ...valid, type: "sale", deposit: -1, possession: "ready" });
+    expect(sale).toHaveProperty("possession", "ready");
+    expect(sale).not.toHaveProperty("deposit");
+    expect(listingFormSchema.safeParse({ ...valid, deposit: -1 }).success).toBe(false);
   });
 
   it("requires at least one photo", () => {

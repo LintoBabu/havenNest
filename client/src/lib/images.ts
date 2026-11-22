@@ -3,7 +3,7 @@
  * so every image is downloaded at the size it's shown, in WebP/AVIF where the browser supports it.
  */
 
-const WIDTHS = [320, 480, 640, 960, 1280, 1600, 2000];
+const WIDTHS = [320, 480, 640, 768, 960, 1280, 1600, 2000];
 
 function resize(url: string, width: number): string {
   try {

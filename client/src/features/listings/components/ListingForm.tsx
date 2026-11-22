@@ -1,16 +1,18 @@
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Armchair, Car, Tag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Feedback";
 import { Field, Input, Textarea } from "@/components/ui/Field";
+import { inputClasses } from "@/components/ui/input-styles";
 import { PriceInput, Stepper } from "@/components/ui/NumberInputs";
 import { SegmentedControl, ToggleChip } from "@/components/ui/Toggle";
 import { ImageUploader } from "./ImageUploader";
+import { POSSESSION_LABELS, PROPERTY_AGE_LABELS, PROPERTY_TYPE_OPTIONS, TENANT_LABELS } from "../listing-details";
 import { listingFormSchema, MAX_IMAGES, type ListingFormValues } from "../listing.schema";
 
 type ListingFormProps = {
-  defaultValues: ListingFormValues;
+  defaultValues: DefaultValues<ListingFormValues>;
   submitLabel: string;
   /** Keep the submit button disabled until something changes (for editing). */
   requireChanges?: boolean;
@@ -35,8 +37,10 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
     register,
     control,
     handleSubmit,
-    formState: { errors, isSubmitting, isDirty },
+    getFieldState,
+    formState,
   } = useForm<ListingFormValues>({ resolver: zodResolver(listingFormSchema), defaultValues });
+  const { errors, isSubmitting, isDirty } = formState;
 
   // useWatch (unlike watch()) is a proper hook, so React Compiler can optimise this component
   const [type, offer] = useWatch({ control, name: ["type", "offer"] });
@@ -72,6 +76,21 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
       </Section>
 
       <Section title="Details" description="Rooms and amenities.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Property type" error={errors.propertyType?.message}>
+            {(a) => (
+              <select {...a} className={inputClasses} defaultValue="" required {...register("propertyType")}>
+                <option value="" disabled>Choose a property type</option>
+                {PROPERTY_TYPE_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            )}
+          </Field>
+          <Field label="Built-up area (sq ft)" error={errors.area?.message}>
+            {(a) => (
+              <Input {...a} type="number" inputMode="numeric" min={100} max={100_000} placeholder="e.g. 1,200" required {...register("area", { valueAsNumber: true })} />
+            )}
+          </Field>
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Bedrooms" error={errors.bedrooms?.message}>
             {(a) => (
@@ -154,6 +173,73 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
         )}
       </Section>
 
+      {type === "rent" ? (
+        <Section title="Rental details" description="Set the upfront costs and let tenants know when they can move in.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Security deposit" error={getFieldState("deposit", formState).error?.message}>
+              {(a) => (
+                <Controller
+                  control={control}
+                  name="deposit"
+                  render={({ field }) => (
+                    <PriceInput {...a} ref={field.ref} value={field.value ?? 0} onChange={(value) => field.onChange(Number.isNaN(value) ? 0 : value)} onBlur={field.onBlur} placeholder="0" />
+                  )}
+                />
+              )}
+            </Field>
+            <Field label="Monthly maintenance" hint="Enter 0 if included in the rent." error={getFieldState("maintenance", formState).error?.message}>
+              {(a) => (
+                <Controller
+                  control={control}
+                  name="maintenance"
+                  render={({ field }) => (
+                    <PriceInput {...a} ref={field.ref} value={field.value ?? 0} onChange={(value) => field.onChange(Number.isNaN(value) ? 0 : value)} onBlur={field.onBlur} placeholder="0" />
+                  )}
+                />
+              )}
+            </Field>
+            <Field label="Available from" hint="Leave blank for today." error={getFieldState("availableFrom", formState).error?.message}>
+              {(a) => <Input {...a} type="date" {...register("availableFrom", { setValueAs: (value: string) => value || undefined })} />}
+            </Field>
+            <Field label="Preferred tenants">
+              {(a) => (
+                <select {...a} className={inputClasses} {...register("preferredTenants")}>
+                  {Object.entries(TENANT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              )}
+            </Field>
+          </div>
+        </Section>
+      ) : (
+        <Section title="Sale details" description="Tell buyers when they can take possession and how old the property is.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Possession status">
+              {(a) => (
+                <select {...a} className={inputClasses} {...register("possession")}>
+                  {Object.entries(POSSESSION_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              )}
+            </Field>
+            <Field label="Property age">
+              {(a) => (
+                <select {...a} className={inputClasses} {...register("propertyAge")}>
+                  {Object.entries(PROPERTY_AGE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              )}
+            </Field>
+          </div>
+          <Controller
+            control={control}
+            name="negotiable"
+            render={({ field }) => (
+              <div>
+                <ToggleChip checked={field.value ?? false} onChange={field.onChange}>Price negotiable</ToggleChip>
+              </div>
+            )}
+          />
+        </Section>
+      )}
+
       <Section title="Photos" description={`Add up to ${MAX_IMAGES} photos. The first one is the cover.`}>
         <Controller
           control={control}
@@ -164,10 +250,20 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
         />
       </Section>
 
-      <div className="sticky bottom-4 z-10 flex justify-end">
-        <Button type="submit" size="lg" loading={isSubmitting} disabled={requireChanges && !isDirty} className="shadow-lg">
-          {submitLabel}
-        </Button>
+      {/* Action bar pinned to the bottom edge: always reachable, never covers a field */}
+      <div className="sticky bottom-0 z-20 -mx-4 mt-2 border-t border-zinc-200 bg-white/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:border-zinc-800 dark:bg-zinc-950/85">
+        <div className="flex items-center justify-between gap-4">
+          <p className="hidden text-sm text-zinc-500 sm:block">
+            {requireChanges
+              ? isDirty
+                ? "You have unsaved changes."
+                : "No changes yet."
+              : "You can edit your listing any time after publishing."}
+          </p>
+          <Button type="submit" size="lg" loading={isSubmitting} disabled={requireChanges && !isDirty} className="w-full sm:w-auto">
+            {submitLabel}
+          </Button>
+        </div>
       </div>
     </form>
   );

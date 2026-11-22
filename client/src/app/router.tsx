@@ -1,6 +1,8 @@
 import { createBrowserRouter } from "react-router";
 import { RootLayout } from "@/components/layout/RootLayout";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
+import { listingSearchOptions, readListingSearchParams } from "@/features/listings/listing-search";
+import { queryClient } from "@/lib/query-client";
 import { RouteError } from "@/pages/RouteError";
 
 // Each page is loaded on demand, so the first visit downloads only what it needs
@@ -15,7 +17,18 @@ export const router = createBrowserRouter([
     children: [
       { index: true, lazy: page(() => import("@/pages/HomePage")) },
       { path: "about", lazy: page(() => import("@/pages/AboutPage")) },
-      { path: "search", lazy: page(() => import("@/features/listings/pages/SearchPage")) },
+      {
+        path: "search",
+        lazy: page(() => import("@/features/listings/pages/SearchPage")),
+        loader: ({ request }) => {
+          // Start the request alongside the route bundle without holding up the page shell.
+          const filters = readListingSearchParams(new URL(request.url).searchParams);
+          void queryClient.prefetchInfiniteQuery(listingSearchOptions(filters));
+          return null;
+        },
+        // After entry, the mounted query handles filter changes and keeps previous results visible.
+        shouldRevalidate: () => false,
+      },
       { path: "sign-in", lazy: page(() => import("@/features/auth/pages/SignInPage")) },
       { path: "sign-up", lazy: page(() => import("@/features/auth/pages/SignUpPage")) },
       { path: "listings/:id", lazy: page(() => import("@/features/listings/pages/ListingDetailsPage")) },

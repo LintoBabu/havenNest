@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
-import type { QueryFilter, SortOrder } from "mongoose";
+import mongoose, { type QueryFilter, type SortOrder } from "mongoose";
 import { currentUserId } from "../../middleware/requireAuth.js";
 import { httpError } from "../../utils/httpError.js";
 import { EnquiryModel } from "../enquiries/enquiry.model.js";
-import { ListingModel, type Listing } from "./listing.model.js";
+import { applyTypeRules, ListingModel, type Listing } from "./listing.model.js";
 import {
   SearchListingsSchema,
   type CreateListingInput,
@@ -21,7 +21,9 @@ async function findOwnListing(req: Request<IdParams>) {
 }
 
 export async function createListing(req: Request<unknown, unknown, CreateListingInput>, res: Response) {
-  const listing = await ListingModel.create({ ...req.body, owner: currentUserId(req) });
+  const listing = new ListingModel({ ...req.body, owner: currentUserId(req) });
+  applyTypeRules(listing);
+  await listing.save();
   res.status(201).json(listing);
 }
 
@@ -34,11 +36,19 @@ export async function getListing(req: Request<IdParams>, res: Response) {
 export async function updateListing(req: Request<IdParams, unknown, UpdateListingInput>, res: Response) {
   const listing = await findOwnListing(req);
   listing.set(req.body);
+  applyTypeRules(listing);
   if (!listing.offer) listing.discountPrice = 0;
   if (listing.offer && listing.discountPrice >= listing.price) {
     throw httpError(400, "Discount price must be lower than the regular price");
   }
-  await listing.save();
+  try {
+    await listing.save();
+  } catch (error) {
+    if (error instanceof mongoose.Error.VersionError) {
+      throw httpError(409, "This listing changed while you were editing. Reload it and try again.");
+    }
+    throw error;
+  }
   res.json(listing);
 }
 
@@ -59,6 +69,7 @@ const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"
 
 /**
  * GET /api/listings?q=&type=all|rent|sale&offer=true&furnished=true&parking=true
+ *                  &propertyType=apartment|house|villa|studio&tenants=family|bachelors|company
  *                  &sort=newest|oldest|price_asc|price_desc&page=1&limit=12
  * Responds with { listings, page, hasMore }.
  */
@@ -74,6 +85,11 @@ export async function searchListings(req: Request, res: Response) {
   if (query.offer) filter.offer = true;
   if (query.furnished) filter.furnished = true;
   if (query.parking) filter.parking = true;
+  if (query.propertyType !== "all") filter.propertyType = query.propertyType;
+  if (query.tenants && query.tenants !== "any") {
+    filter.type = "rent";
+    filter.preferredTenants = { $in: [query.tenants, "any"] };
+  }
 
   // Fetch one extra to know whether another page exists
   const results = await ListingModel.find(filter)

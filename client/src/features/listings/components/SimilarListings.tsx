@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { cityOf } from "@/lib/utils";
 import type { Listing } from "@/types/api";
-import { toSearchQuery, useListingPreview } from "../listings.api";
+import { toSearchQuery } from "../listing-search";
+import { useListingPreview } from "../listings.api";
 import { ListingCard, ListingCardSkeleton, ListingGrid } from "./ListingCard";
 
 /** "More homes in <city>": same city first, falling back to the same type anywhere. */

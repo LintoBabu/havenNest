@@ -6,10 +6,11 @@ import { responsiveImage } from "@/lib/images";
 import { SaveButton } from "@/features/saved/SaveButton";
 import { cn, formatPrice, formatPriceShort, isNew, postedAgo } from "@/lib/utils";
 import type { Listing } from "@/types/api";
+import { formatArea, POSSESSION_LABELS, PROPERTY_TYPE_LABELS } from "../listing-details";
 import { listingKeys } from "../listings.api";
 
-/** Matches the grid: 1 column on phones, 2 on tablets, 3–4 on desktops. */
-const CARD_SIZES = "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+/** Match ListingGrid's columns, page padding, gaps, and 80rem maximum width. */
+const CARD_SIZES = "(min-width: 80rem) 18.0625rem, (min-width: 64rem) calc((100vw - 6.5rem) / 3), (min-width: 40rem) calc((100vw - 4.25rem) / 2), calc(100vw - 2rem)";
 
 const preloadDetailsPage = () => void import("../pages/ListingDetailsPage");
 
@@ -40,12 +41,19 @@ export function ListingPrice({ listing, className, short = false }: ListingPrice
 
 type ListingCardProps = {
   listing: Listing;
-  /** Load the photo immediately (for cards visible on first paint). */
+  /** Prioritize the leading search photo. Other cards use native lazy loading. */
   eager?: boolean;
 };
 
 export function ListingCard({ listing, eager = false }: ListingCardProps) {
   const queryClient = useQueryClient();
+  const property = [
+    listing.propertyType && PROPERTY_TYPE_LABELS[listing.propertyType],
+    listing.area != null && formatArea(listing.area),
+  ].filter(Boolean).join(" · ");
+  const terms = listing.type === "rent"
+    ? listing.deposit != null && (listing.deposit === 0 ? "No deposit" : `${formatPriceShort(listing.deposit)} deposit`)
+    : listing.possession && POSSESSION_LABELS[listing.possession];
   // On hover/focus: preload the details page code and hand it the listing we already have,
   // so opening it is instant with no loading state.
   const prefetch = () => {
@@ -59,7 +67,7 @@ export function ListingCard({ listing, eager = false }: ListingCardProps) {
       onPointerEnter={prefetch}
       onFocus={prefetch}
       draggable={false}
-      className="group animate-fade-in flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 select-none ring-zinc-200/80 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-zinc-900/5 dark:bg-zinc-900 dark:ring-zinc-800"
+      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 select-none ring-zinc-200/80 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-zinc-900/5 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
         <img
@@ -86,6 +94,12 @@ export function ListingCard({ listing, eager = false }: ListingCardProps) {
           <MapPin className="size-3.5 shrink-0" />
           <span className="truncate">{listing.address}</span>
         </p>
+        {(property || terms) && (
+          <p className="flex flex-wrap gap-x-2 text-xs text-zinc-600 dark:text-zinc-400">
+            {property && <span>{property}</span>}
+            {terms && <span>{terms}</span>}
+          </p>
+        )}
         <p className="flex items-center gap-1 text-xs text-zinc-400 dark:text-zinc-500">
           <Clock className="size-3.5 shrink-0" />
           <time dateTime={listing.createdAt} title={new Date(listing.createdAt).toLocaleDateString("en-IN", { dateStyle: "long" })}>

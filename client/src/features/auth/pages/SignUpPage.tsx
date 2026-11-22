@@ -42,6 +42,7 @@ export default function SignUpPage() {
 
   return (
     <AuthLayout
+      slide={1}
       title="Create your account"
       subtitle={
         <>

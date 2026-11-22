@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
+import type { DefaultValues } from "react-hook-form";
 import { buttonClasses } from "@/components/ui/button-styles";
 import { EmptyState, Spinner } from "@/components/ui/Feedback";
 import { useCurrentUser } from "@/features/auth/auth.store";
@@ -34,7 +35,7 @@ export default function EditListingPage() {
     );
   }
 
-  const defaultValues: ListingFormValues = {
+  const defaultValues: DefaultValues<ListingFormValues> = {
     title: listing.title,
     description: listing.description,
     address: listing.address,
@@ -47,6 +48,20 @@ export default function EditListingPage() {
     furnished: listing.furnished,
     parking: listing.parking,
     images: listing.images,
+    propertyType: listing.propertyType,
+    area: listing.area,
+    ...(listing.type === "rent"
+      ? {
+          deposit: listing.deposit ?? 0,
+          maintenance: listing.maintenance ?? 0,
+          availableFrom: listing.availableFrom?.slice(0, 10),
+          preferredTenants: listing.preferredTenants ?? "any",
+        }
+      : {
+          negotiable: listing.negotiable ?? false,
+          possession: listing.possession ?? "ready",
+          propertyAge: listing.propertyAge ?? "new",
+        }),
   };
 
   return (
@@ -55,12 +70,16 @@ export default function EditListingPage() {
       <p className="mt-1 text-zinc-500">{listing.title}</p>
       <div className="mt-8">
         <ListingForm
+          key={id}
           defaultValues={defaultValues}
           submitLabel="Save changes"
           requireChanges
           onSubmit={async (values) => {
             try {
-              await updateListing.mutateAsync(values);
+              const body = values.type === "rent" && !values.availableFrom && listing.availableFrom
+                ? { ...values, availableFrom: null }
+                : values;
+              await updateListing.mutateAsync(body);
               toast.success("Changes saved");
               navigate(`/listings/${id}`);
             } catch (err) {

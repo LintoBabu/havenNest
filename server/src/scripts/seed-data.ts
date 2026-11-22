@@ -84,7 +84,12 @@ export const OWNERS = [
   { username: "fathima.k", email: "fathima.k@example.com", password: "demo1234" },
 ] as const;
 
-export type SeedListing = Omit<Listing, "owner" | "images" | "createdAt" | "updatedAt"> & {
+type DetailFields =
+  | "propertyType" | "area"
+  | "deposit" | "maintenance" | "availableFrom" | "preferredTenants"
+  | "negotiable" | "possession" | "propertyAge";
+
+export type SeedListing = Omit<Listing, "owner" | "images" | "createdAt" | "updatedAt" | DetailFields> & {
   /** Index into OWNERS. */
   ownerIndex: number;
   /** How many days ago it was listed, so "newest first" looks natural. */
@@ -318,4 +323,49 @@ export const ENQUIRIES: SeedEnquiry[] = [
     listingIndex: 3, fromIndex: 0, hoursAgo: 30,
     message: "Hi Fathima, is the Kainakary cottage available for three months from January? I work remotely and need good Wi-Fi.",
   },
+];
+
+type RentDetails = {
+  deposit: number;
+  maintenance: number;
+  /** Days from today until the home is available. */
+  availableInDays: number;
+  preferredTenants: NonNullable<Listing["preferredTenants"]>;
+};
+type SaleDetails = {
+  negotiable: boolean;
+  possession: NonNullable<Listing["possession"]>;
+  propertyAge: NonNullable<Listing["propertyAge"]>;
+};
+type SeedDetails = {
+  propertyType: NonNullable<Listing["propertyType"]>;
+  area: number;
+} & ({ rent: RentDetails } | { sale: SaleDetails });
+
+/** Extra details for LISTINGS, in the same order. Areas in sq ft, money in rupees. */
+export const DETAILS: SeedDetails[] = [
+  { propertyType: "apartment", area: 1650, rent: { deposit: 150000, maintenance: 4500, availableInDays: 10, preferredTenants: "family" } },
+  { propertyType: "apartment", area: 1150, rent: { deposit: 75000, maintenance: 2500, availableInDays: 0, preferredTenants: "any" } },
+  { propertyType: "house", area: 2800, sale: { negotiable: true, possession: "ready", propertyAge: "10-plus" } },
+  { propertyType: "house", area: 950, rent: { deposit: 60000, maintenance: 0, availableInDays: 5, preferredTenants: "any" } },
+  { propertyType: "villa", area: 3200, sale: { negotiable: false, possession: "ready", propertyAge: "under-5" } },
+  { propertyType: "studio", area: 420, rent: { deposit: 25000, maintenance: 800, availableInDays: 0, preferredTenants: "bachelors" } },
+  { propertyType: "house", area: 4200, sale: { negotiable: true, possession: "ready", propertyAge: "10-plus" } },
+  { propertyType: "house", area: 1850, sale: { negotiable: true, possession: "ready", propertyAge: "5-10" } },
+  { propertyType: "apartment", area: 3600, sale: { negotiable: false, possession: "ready", propertyAge: "new" } },
+  { propertyType: "apartment", area: 650, rent: { deposit: 50000, maintenance: 1000, availableInDays: 14, preferredTenants: "any" } },
+  { propertyType: "villa", area: 3400, sale: { negotiable: false, possession: "under-construction", propertyAge: "new" } },
+  { propertyType: "apartment", area: 1080, sale: { negotiable: true, possession: "ready", propertyAge: "10-plus" } },
+  { propertyType: "apartment", area: 1550, rent: { deposit: 120000, maintenance: 3500, availableInDays: 7, preferredTenants: "family" } },
+  { propertyType: "house", area: 1100, rent: { deposit: 80000, maintenance: 0, availableInDays: 3, preferredTenants: "any" } },
+  { propertyType: "apartment", area: 1420, sale: { negotiable: false, possession: "under-construction", propertyAge: "new" } },
+  { propertyType: "house", area: 1500, rent: { deposit: 60000, maintenance: 0, availableInDays: 0, preferredTenants: "bachelors" } },
+  { propertyType: "apartment", area: 3100, sale: { negotiable: true, possession: "ready", propertyAge: "under-5" } },
+  { propertyType: "studio", area: 720, rent: { deposit: 150000, maintenance: 3000, availableInDays: 0, preferredTenants: "any" } },
+  { propertyType: "apartment", area: 1100, rent: { deposit: 100000, maintenance: 3000, availableInDays: 20, preferredTenants: "company" } },
+  { propertyType: "house", area: 1600, sale: { negotiable: true, possession: "ready", propertyAge: "10-plus" } },
+  { propertyType: "villa", area: 3800, sale: { negotiable: true, possession: "ready", propertyAge: "5-10" } },
+  { propertyType: "apartment", area: 900, rent: { deposit: 40000, maintenance: 1200, availableInDays: 0, preferredTenants: "family" } },
+  { propertyType: "apartment", area: 600, rent: { deposit: 30000, maintenance: 0, availableInDays: 0, preferredTenants: "company" } },
+  { propertyType: "villa", area: 2900, sale: { negotiable: false, possession: "ready", propertyAge: "under-5" } },
 ];
