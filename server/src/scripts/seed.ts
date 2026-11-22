@@ -4,10 +4,11 @@
  */
 import mongoose from "mongoose";
 import { getEnv } from "../config/env.js";
+import { EnquiryModel } from "../features/enquiries/enquiry.model.js";
 import { ListingModel } from "../features/listings/listing.model.js";
 import { avatarFor, UserModel } from "../features/users/user.model.js";
 import { hashPassword } from "../utils/password.js";
-import { LISTINGS, OWNERS, photosFor } from "./seed-data.js";
+import { ENQUIRIES, LISTINGS, OWNERS, photosFor, SAVED_BY_DEMO } from "./seed-data.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -25,10 +26,12 @@ async function seed() {
     }),
   );
 
-  await ListingModel.deleteMany({ owner: { $in: owners.map((o) => o._id) } });
+  const ownerIds = owners.map((o) => o._id);
+  await EnquiryModel.deleteMany({ $or: [{ from: { $in: ownerIds } }, { to: { $in: ownerIds } }] });
+  await ListingModel.deleteMany({ owner: { $in: ownerIds } });
 
   const now = Date.now();
-  await ListingModel.insertMany(
+  const listings = await ListingModel.insertMany(
     LISTINGS.map(({ ownerIndex, daysAgo, ...listing }, i) => {
       const listedAt = new Date(now - daysAgo * DAY_MS);
       return {
@@ -41,6 +44,26 @@ async function seed() {
     }),
     { timestamps: false }, // keep the backdated createdAt values
   );
+
+  // Sample conversations and saved homes, so the demo account's profile tabs aren't empty
+  await EnquiryModel.insertMany(
+    ENQUIRIES.map((e) => {
+      const listing = listings[e.listingIndex]!;
+      const createdAt = new Date(now - e.hoursAgo * 3_600_000);
+      return {
+        listing: listing._id,
+        from: owners[e.fromIndex]!._id,
+        to: listing.owner,
+        message: e.message,
+        phone: e.phone,
+        readAt: e.read ? createdAt : undefined,
+        createdAt,
+        updatedAt: createdAt,
+      };
+    }),
+    { timestamps: false },
+  );
+  await UserModel.updateOne({ _id: owners[0]!._id }, { $set: { saved: SAVED_BY_DEMO.map((i) => listings[i]!._id) } });
 
   const demo = OWNERS[0];
   console.log(`Seeded ${LISTINGS.length} listings from ${OWNERS.length} owners.`);

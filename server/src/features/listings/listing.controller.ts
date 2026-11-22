@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import type { QueryFilter, SortOrder } from "mongoose";
 import { currentUserId } from "../../middleware/requireAuth.js";
 import { httpError } from "../../utils/httpError.js";
+import { EnquiryModel } from "../enquiries/enquiry.model.js";
 import { ListingModel, type Listing } from "./listing.model.js";
 import {
   SearchListingsSchema,
@@ -43,7 +44,7 @@ export async function updateListing(req: Request<IdParams, unknown, UpdateListin
 
 export async function deleteListing(req: Request<IdParams>, res: Response) {
   const listing = await findOwnListing(req);
-  await listing.deleteOne();
+  await Promise.all([listing.deleteOne(), EnquiryModel.deleteMany({ listing: listing._id })]);
   res.json({ success: true, message: "Listing deleted" });
 }
 
@@ -86,4 +87,20 @@ export async function searchListings(req: Request, res: Response) {
     page: query.page,
     hasMore: results.length > query.limit,
   });
+}
+
+/**
+ * GET /api/listings/cities → [{ city, count, image }], the most listed cities first.
+ * The city is the last part of the address ("Kakkanad, Kochi" → "Kochi").
+ */
+export async function listingCities(_req: Request, res: Response) {
+  const cities = await ListingModel.aggregate<{ city: string; count: number; image: string }>([
+    { $sort: { createdAt: -1 } },
+    { $addFields: { city: { $trim: { input: { $arrayElemAt: [{ $split: ["$address", ","] }, -1] } } } } },
+    { $group: { _id: "$city", count: { $sum: 1 }, image: { $first: { $arrayElemAt: ["$images", 0] } } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: 8 },
+    { $project: { _id: 0, city: "$_id", count: 1, image: 1 } },
+  ]);
+  res.json(cities);
 }

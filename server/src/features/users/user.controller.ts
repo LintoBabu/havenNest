@@ -3,6 +3,7 @@ import { hashPassword, verifyPassword } from "../../utils/password.js";
 import { currentUserId } from "../../middleware/requireAuth.js";
 import { httpError } from "../../utils/httpError.js";
 import { endSession } from "../auth/auth.session.js";
+import { EnquiryModel } from "../enquiries/enquiry.model.js";
 import { ListingModel } from "../listings/listing.model.js";
 import { toPublicUser, UserModel } from "./user.model.js";
 import type { UpdateUserInput } from "./user.schemas.js";
@@ -40,6 +41,8 @@ export async function updateUser(req: Request<IdParams, unknown, UpdateUserInput
 
 export async function deleteUser(req: Request<IdParams>, res: Response) {
   assertSelf(req, "delete");
+  const listingIds = await ListingModel.find({ owner: req.params.id }).distinct("_id");
+  await EnquiryModel.deleteMany({ $or: [{ from: req.params.id }, { to: req.params.id }, { listing: { $in: listingIds } }] });
   await ListingModel.deleteMany({ owner: req.params.id });
   await UserModel.findByIdAndDelete(req.params.id);
   endSession(res);

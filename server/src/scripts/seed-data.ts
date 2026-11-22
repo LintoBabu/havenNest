@@ -20,7 +20,6 @@ const EXTERIORS = [
   "photo-1605276374104-dee2a0ed3cd6",
   "photo-1600047509807-ba8f99d2cdde",
   "photo-1613490493576-7fde63acd811",
-  "photo-1613977257363-707ba9348227",
   "photo-1598928506311-c55ded91a20c",
   "photo-1599809275671-b5942cabc7a2",
   "photo-1605146769289-440113cc3d00",
@@ -33,6 +32,11 @@ const EXTERIORS = [
   "photo-1494526585095-c41746248156",
   "photo-1510627489930-0c1b0bfb6785",
   "photo-1523217582562-09d0def993a6",
+  "photo-1600566753190-17f0baa2a6c3",
+  "photo-1600607688969-a5bfcd646154",
+  "photo-1600585154526-990dced4db0d",
+  "photo-1600585154363-67eb9e2e2099",
+  "photo-1600563438938-a9a27216b4f5",
 ];
 
 /** Living rooms, bedrooms, kitchens and bathrooms. */
@@ -43,8 +47,6 @@ const INTERIORS = [
   "photo-1560448204-e02f11c3d0e2",
   "photo-1493809842364-78817add7ffb",
   "photo-1484154218962-a197022b5858",
-  "photo-1556909114-f6e7ad7d3136",
-  "photo-1600566753190-17f0baa2a6c3",
   "photo-1600566753086-00f18fb6b3ea",
   "photo-1600210492486-724fe5c67fb0",
   "photo-1600121848594-d8644e57abab",
@@ -57,11 +59,7 @@ const INTERIORS = [
   "photo-1586023492125-27b2c045efd7",
   "photo-1594026112284-02bb6f3352fe",
   "photo-1600607687644-c7171b42498f",
-  "photo-1600607688969-a5bfcd646154",
   "photo-1600566752355-35792bedcfea",
-  "photo-1600585154526-990dced4db0d",
-  "photo-1600585154363-67eb9e2e2099",
-  "photo-1600563438938-a9a27216b4f5",
   "photo-1604014237800-1c9102c219da",
   "photo-1554995207-c18c203602cb",
   "photo-1552321554-5fefe8c9ef14",
@@ -69,6 +67,7 @@ const INTERIORS = [
   "photo-1505691938895-1758d7feb511",
   "photo-1513694203232-719a280e022f",
   "photo-1524758631624-e2822e304c36",
+  "photo-1613977257363-707ba9348227",
 ];
 
 /** One exterior cover plus four distinct interiors, spread evenly across the pool. */
@@ -113,7 +112,7 @@ export const LISTINGS: SeedListing[] = [
     title: "Traditional nalukettu home with courtyard",
     description:
       "A restored Kerala-style home built around an open nadumuttam courtyard, with teak pillars, laterite walls and a tiled roof. Updated wiring, plumbing and modern bathrooms, on 20 cents of land with coconut and mango trees.",
-    address: "Thrissur, Kerala",
+    address: "Ayyanthole, Thrissur",
     type: "sale", price: 21500000, offer: false, discountPrice: 0,
     bedrooms: 4, bathrooms: 3, furnished: false, parking: true, ownerIndex: 2, daysAgo: 3,
   },
@@ -284,5 +283,39 @@ export const LISTINGS: SeedListing[] = [
     address: "Kovalam, Thiruvananthapuram",
     type: "sale", price: 31000000, offer: false, discountPrice: 0,
     bedrooms: 4, bathrooms: 5, furnished: true, parking: true, ownerIndex: 3, daysAgo: 24,
+  },
+];
+
+/** Listing indexes (into LISTINGS) the demo user has saved. */
+export const SAVED_BY_DEMO = [3, 6, 10, 17];
+
+type SeedEnquiry = {
+  listingIndex: number;
+  fromIndex: number;
+  message: string;
+  phone?: string;
+  hoursAgo: number;
+  read?: boolean;
+};
+
+/** Enquiries between the demo owners (index 0 = demo). */
+export const ENQUIRIES: SeedEnquiry[] = [
+  {
+    listingIndex: 0, fromIndex: 1, hoursAgo: 3,
+    message: "Hi! Is the Marine Drive flat still available from 1st December? We're a family of three and would like to see it this weekend.",
+    phone: "+91 98470 12345",
+  },
+  {
+    listingIndex: 4, fromIndex: 3, hoursAgo: 20,
+    message: "Hello, we're very interested in the Kowdiar villa. Is the price negotiable, and are home loan documents ready?",
+  },
+  {
+    listingIndex: 8, fromIndex: 2, hoursAgo: 52, read: true,
+    message: "Could you share the maintenance charges and the possession timeline for the penthouse?",
+    phone: "+91 94460 55501",
+  },
+  {
+    listingIndex: 3, fromIndex: 0, hoursAgo: 30,
+    message: "Hi Fathima, is the Kainakary cottage available for three months from January? I work remotely and need good Wi-Fi.",
   },
 ];

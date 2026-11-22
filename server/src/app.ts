@@ -7,6 +7,8 @@ import { authRoutes } from "./features/auth/auth.routes.js";
 import { userRoutes } from "./features/users/user.routes.js";
 import { listingRoutes } from "./features/listings/listing.routes.js";
 import { uploadRoutes } from "./features/uploads/upload.routes.js";
+import { enquiryRoutes } from "./features/enquiries/enquiry.routes.js";
+import { savedRoutes } from "./features/saved/saved.routes.js";
 
 export function createApp() {
   const app = express();
@@ -24,6 +26,8 @@ export function createApp() {
   app.use("/api/users", userRoutes);
   app.use("/api/listings", listingRoutes);
   app.use("/api/uploads", uploadRoutes);
+  app.use("/api/enquiries", enquiryRoutes);
+  app.use("/api/me/saved", savedRoutes);
 
   app.use("/api", notFound);
   app.use(errorHandler);

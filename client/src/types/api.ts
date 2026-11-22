@@ -50,3 +50,20 @@ export type ListingSearchResponse = {
   page: number;
   hasMore: boolean;
 };
+
+export type CityStat = { city: string; count: number; image: string };
+
+type EnquiryListing = Pick<Listing, "_id" | "title" | "images" | "address" | "type" | "price" | "offer" | "discountPrice">;
+
+export type Enquiry = {
+  _id: string;
+  message: string;
+  phone?: string;
+  readAt?: string;
+  createdAt: string;
+  /** null if the listing was deleted */
+  listing: EnquiryListing | null;
+};
+
+export type ReceivedEnquiry = Enquiry & { from: PublicUser | null };
+export type SentEnquiry = Enquiry & { to: Pick<PublicUser, "_id" | "username" | "avatar"> | null };

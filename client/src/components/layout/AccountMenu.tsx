@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Check, House, LogOut, Monitor, Moon, Plus, Sun, UserRound } from "lucide-react";
+import { Check, Heart, House, Inbox, LogOut, Monitor, Moon, Plus, Sun, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useSignOut } from "@/features/auth/auth.api";
 import type { User } from "@/types/api";
@@ -54,6 +54,16 @@ export function AccountMenu({ user }: { user: User }) {
           <Menu.Item asChild className={itemClass}>
             <Link to="/profile#listings">
               <House className="size-4" /> My listings
+            </Link>
+          </Menu.Item>
+          <Menu.Item asChild className={itemClass}>
+            <Link to="/profile#saved">
+              <Heart className="size-4" /> Saved homes
+            </Link>
+          </Menu.Item>
+          <Menu.Item asChild className={itemClass}>
+            <Link to="/profile#enquiries">
+              <Inbox className="size-4" /> Enquiries
             </Link>
           </Menu.Item>
           <Menu.Item asChild className={itemClass}>

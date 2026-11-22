@@ -23,10 +23,32 @@ export const formatPriceShort = (value: number) => {
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-export const timeAgo = (iso: string) => {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  if (days < 1) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 30) return `${days} days ago`;
-  return new Date(iso).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" });
-};
+const relative = new Intl.RelativeTimeFormat("en-IN", { numeric: "auto" });
+
+const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 365 * 24 * 3600],
+  ["month", 30 * 24 * 3600],
+  ["week", 7 * 24 * 3600],
+  ["day", 24 * 3600],
+  ["hour", 3600],
+  ["minute", 60],
+];
+
+/** "today", "yesterday", "3 weeks ago", "2 months ago"… using the browser's own wording. */
+export function postedAgo(iso: string, now = Date.now()) {
+  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+  for (const [unit, size] of UNITS) {
+    if (Math.abs(seconds) >= size) {
+      const value = Math.round(seconds / size);
+      // Within a day, "today" reads better than "5 hours ago" for a listing
+      return unit === "hour" || unit === "minute" ? "today" : relative.format(value, unit);
+    }
+  }
+  return "today";
+}
+
+/** Listings posted in the last few days get a "New" badge. */
+export const isNew = (iso: string, days = 3, now = Date.now()) => now - new Date(iso).getTime() < days * 86_400_000;
+
+/** "Kakkanad, Kochi" → "Kochi": the city is the last part of an address. */
+export const cityOf = (address: string) => address.split(",").at(-1)!.trim();

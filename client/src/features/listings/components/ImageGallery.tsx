@@ -31,11 +31,20 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
 
   return (
     <>
-      <div className={cn("grid gap-2 overflow-hidden rounded-[var(--radius-card)]", thumbs.length ? "md:grid-cols-4 md:grid-rows-2" : "")}>
+      {/* Fixed-height grid: every tile is cropped to fill its cell, so photos of any shape leave no gaps */}
+      <div
+        className={cn(
+          "grid gap-2 overflow-hidden rounded-[var(--radius-card)] md:h-[480px]",
+          thumbs.length ? "md:grid-cols-4 md:grid-rows-2" : "",
+        )}
+      >
         <button
           type="button"
           onClick={() => setOpen(0)}
-          className={cn("relative aspect-[16/10] md:aspect-auto md:h-[460px]", thumbs.length ? "md:col-span-2 md:row-span-2" : "")}
+          className={cn(
+            "relative aspect-[16/10] min-h-0 overflow-hidden md:aspect-auto",
+            thumbs.length ? "md:col-span-2 md:row-span-2" : "",
+          )}
         >
           <img
             {...responsiveImage(images[0]!, thumbs.length ? "(min-width: 768px) 50vw, 100vw" : "100vw", 2000)}
@@ -52,7 +61,13 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
             key={src}
             type="button"
             onClick={() => setOpen(i + 1)}
-            className={cn("relative hidden md:block", thumbs.length < 3 ? "md:row-span-2" : "")}
+            className={cn(
+              "relative hidden min-h-0 overflow-hidden md:block",
+              // Fill the right half evenly whatever the photo count (1–4 thumbnails)
+              thumbs.length === 1 && "md:col-span-2 md:row-span-2",
+              thumbs.length === 2 && "md:row-span-2",
+              thumbs.length === 3 && i === 2 && "md:col-span-2",
+            )}
           >
             <img
               {...responsiveImage(src, "25vw", 960)}

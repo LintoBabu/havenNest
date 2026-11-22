@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Camera, Search, ShieldCheck, Sparkles } from "l
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { buttonClasses } from "@/components/ui/button-styles";
+import { BrowseByCity } from "@/features/listings/components/BrowseByCity";
 import { ListingCard, ListingCardSkeleton, ListingGrid } from "@/features/listings/components/ListingCard";
 import { toSearchQuery, useListingPreview } from "@/features/listings/listings.api";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -36,7 +37,7 @@ function HeroSearch() {
     <form
       onSubmit={onSubmit}
       role="search"
-      className="mt-8 flex w-full max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-zinc-950/20 sm:flex-row dark:bg-zinc-900"
+      className="mt-8 flex w-full max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-zinc-950/20 select-none sm:flex-row dark:bg-zinc-900"
     >
       <Select
         label="Rent or buy"
@@ -120,7 +121,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {ROWS.map((row) => (
+      <ListingRow {...ROWS[0]!} />
+      <BrowseByCity />
+      {ROWS.slice(1).map((row) => (
         <ListingRow key={row.title} {...row} />
       ))}
 

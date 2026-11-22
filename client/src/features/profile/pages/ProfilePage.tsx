@@ -1,18 +1,23 @@
 import { useLocation, useNavigate } from "react-router";
 import * as Tabs from "@radix-ui/react-tabs";
-import { House, ShieldCheck, UserRound } from "lucide-react";
+import { Heart, House, Inbox, ShieldCheck, UserRound } from "lucide-react";
 import { useCurrentUser } from "@/features/auth/auth.store";
+import { useReceivedEnquiries } from "@/features/enquiries/enquiries.api";
 import { useOwnerListings } from "@/features/listings/listings.api";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { cn } from "@/lib/utils";
 import { AccountSettings } from "../components/AccountSettings";
+import { Enquiries } from "../components/Enquiries";
 import { MyListings } from "../components/MyListings";
 import { ProfileHeader } from "../components/ProfileHeader";
 import { ProfileStats } from "../components/ProfileStats";
+import { SavedHomes } from "../components/SavedHomes";
 import { SecuritySettings } from "../components/SecuritySettings";
 
 const TABS = [
   { value: "listings", label: "My listings", icon: House },
+  { value: "saved", label: "Saved", icon: Heart },
+  { value: "enquiries", label: "Enquiries", icon: Inbox },
   { value: "account", label: "Account", icon: UserRound },
   { value: "security", label: "Security", icon: ShieldCheck },
 ] as const;
@@ -23,6 +28,8 @@ export default function ProfilePage() {
   useDocumentTitle("Your profile");
   const user = useCurrentUser()!; // guaranteed by RequireAuth
   const { data: listings, error } = useOwnerListings(user._id);
+  const { data: received } = useReceivedEnquiries();
+  const unread = received?.filter((e) => !e.readAt).length ?? 0;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -56,12 +63,21 @@ export default function ProfilePage() {
                   {listings.length}
                 </span>
               )}
+              {value === "enquiries" && unread > 0 && (
+                <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white tabular-nums">{unread}</span>
+              )}
             </Tabs.Trigger>
           ))}
         </Tabs.List>
 
         <Tabs.Content value="listings" className="animate-fade-in pt-6 outline-none">
           <MyListings listings={listings} error={error} />
+        </Tabs.Content>
+        <Tabs.Content value="saved" className="animate-fade-in pt-6 outline-none">
+          <SavedHomes />
+        </Tabs.Content>
+        <Tabs.Content value="enquiries" className="animate-fade-in pt-6 outline-none">
+          <Enquiries />
         </Tabs.Content>
         <Tabs.Content value="account" className="animate-fade-in pt-6 outline-none">
           <AccountSettings user={user} />

@@ -10,6 +10,8 @@ const userSchema = new Schema(
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
     password: { type: String, required: true, select: false },
     avatar: { type: String },
+    /** Listings this user saved (♥). Kept small and private; never shown to others. */
+    saved: { type: [{ type: Schema.Types.ObjectId, ref: "Listing" }], default: [], select: false },
   },
   { timestamps: true },
 );

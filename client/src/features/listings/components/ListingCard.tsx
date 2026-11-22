@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bath, BedDouble, MapPin } from "lucide-react";
+import { Bath, BedDouble, Clock, MapPin } from "lucide-react";
 import { Badge, Skeleton } from "@/components/ui/Feedback";
 import { responsiveImage } from "@/lib/images";
-import { cn, formatPrice, formatPriceShort } from "@/lib/utils";
+import { SaveButton } from "@/features/saved/SaveButton";
+import { cn, formatPrice, formatPriceShort, isNew, postedAgo } from "@/lib/utils";
 import type { Listing } from "@/types/api";
 import { listingKeys } from "../listings.api";
 
@@ -57,7 +58,8 @@ export function ListingCard({ listing, eager = false }: ListingCardProps) {
       to={`/listings/${listing._id}`}
       onPointerEnter={prefetch}
       onFocus={prefetch}
-      className="group animate-fade-in flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-zinc-200/80 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-zinc-900/5 dark:bg-zinc-900 dark:ring-zinc-800"
+      draggable={false}
+      className="group animate-fade-in flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 select-none ring-zinc-200/80 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-zinc-900/5 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
         <img
@@ -68,18 +70,27 @@ export function ListingCard({ listing, eager = false }: ListingCardProps) {
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "auto"}
           decoding="async"
+          draggable={false}
           className="size-full object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute top-3 left-3 flex gap-1.5">
           <Badge>{listing.type === "rent" ? "For rent" : "For sale"}</Badge>
           {listing.offer && <Badge tone="amber">Offer</Badge>}
+          {isNew(listing.createdAt) && <Badge tone="brand">New</Badge>}
         </div>
+        <SaveButton listingId={listing._id} className="absolute top-3 right-3" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="line-clamp-1 font-semibold tracking-tight">{listing.title}</h3>
         <p className="flex items-center gap-1 text-sm text-zinc-500">
           <MapPin className="size-3.5 shrink-0" />
           <span className="truncate">{listing.address}</span>
+        </p>
+        <p className="flex items-center gap-1 text-xs text-zinc-400 dark:text-zinc-500">
+          <Clock className="size-3.5 shrink-0" />
+          <time dateTime={listing.createdAt} title={new Date(listing.createdAt).toLocaleDateString("en-IN", { dateStyle: "long" })}>
+            Posted {postedAgo(listing.createdAt)}
+          </time>
         </p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <ListingPrice listing={listing} short />

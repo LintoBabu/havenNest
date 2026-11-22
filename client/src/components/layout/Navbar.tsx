@@ -30,7 +30,7 @@ function SearchBox({ className }: { className?: string }) {
   };
 
   return (
-    <form onSubmit={onSubmit} role="search" className={cn("relative", className)}>
+    <form onSubmit={onSubmit} role="search" className={cn("relative select-none", className)}>
       <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-400" />
       <input
         value={q}

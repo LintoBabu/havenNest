@@ -19,8 +19,9 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 
 ## ✨ Features
 
+- **Home page:** hero search, special offers, **browse by city** tiles with live counts, latest rentals and sales.
 - **Browse and search:** keyword search across title, description and address. You can filter by rent or buy, offers, parking and furnished, sort by date or price, and load more results. Filters live in the URL, so every search can be shared.
-- **Listing pages:** a photo grid with a full-screen viewer (keyboard arrows and Esc work), key facts, price with discount, copy-link, and a way to contact the owner.
+- **Listing pages:** gap-free photo grid with a full-screen viewer, key facts, "Posted 2 weeks ago", save (♥), native share on phones, a home-loan **EMI calculator** for homes for sale, in-app **enquiries** to the owner, "More homes in <city>", and a sticky price bar on phones.
 - **Owner tools:** create and edit listings with drag-and-drop photo upload (pick any photo as the cover) and live form validation. You can also delete a listing, with a confirmation step.
 - **Accounts:** sign up (with a live password-strength meter), sign in, one-click **demo account**, and optional Google sign-in. Illustrated avatars by default, or upload your own photo.
 - **Profile dashboard:** cover header, listing stats, and tabs for *My listings*, *Account* and *Security*. Changing your password requires your current one, and deleting your account also removes your listings.
@@ -60,7 +61,7 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 │   │   │   └── listings/       listing.model / .schemas / .controller / .routes
 │   │   ├── middleware/         requireAuth, validateBody, errorHandler
 │   │   └── scripts/seed.ts
-│   └── tests/                  53 API tests
+│   └── tests/                  65 API tests
 ├── docker-compose.yml          local MongoDB
 └── .github/workflows/ci.yml    type check, lint, test, build
 ```
@@ -85,6 +86,12 @@ All responses are JSON. Errors always look like `{ "success": false, "statusCode
 | `PATCH` | `/api/users/:id` | ✅ self | Update your profile |
 | `DELETE` | `/api/users/:id` | ✅ self | Delete your account and listings |
 | `GET` | `/api/users/:id/listings` | ✅ self | Your listings |
+| `GET` | `/api/listings/cities` | | Listing counts per city, with a cover photo |
+| `GET` | `/api/me/saved` · `/api/me/saved/ids` | ✅ | Your saved homes |
+| `PUT` / `DELETE` | `/api/me/saved/:listingId` | ✅ | Save / unsave a home |
+| `POST` | `/api/enquiries/:listingId` | ✅ | Send an enquiry to the owner |
+| `GET` | `/api/enquiries/received` · `/sent` | ✅ | Your enquiry inbox and outbox |
+| `POST` | `/api/enquiries/:id/read` | ✅ recipient | Mark an enquiry as read |
 | `POST` | `/api/uploads` | ✅ | Upload an image (`multipart`, field `image`, ≤ 2 MB) |
 
 ## 🚀 Getting started

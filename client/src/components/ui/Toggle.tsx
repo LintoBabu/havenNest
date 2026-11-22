@@ -17,7 +17,7 @@ export function ToggleChip({ checked, onChange, children, icon }: ChipProps) {
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium ring-1 transition",
+        "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium ring-1 transition select-none",
         checked
           ? "bg-brand-50 text-brand-800 ring-brand-300 dark:bg-brand-950 dark:text-brand-200 dark:ring-brand-800"
           : "bg-white text-zinc-700 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800",
@@ -39,7 +39,7 @@ type SegmentedProps<T extends string> = {
 /** A row of mutually exclusive options (like a radio group). */
 export function SegmentedControl<T extends string>({ value, onChange, options, label }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl bg-zinc-100 p-1 select-none dark:bg-zinc-900">
       {options.map((option) => (
         <button
           key={option.value}

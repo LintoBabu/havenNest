@@ -57,8 +57,29 @@
   body {
     @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
   }
+  /* Subtle, translucent highlight that keeps each element's own text colour */
   ::selection {
-    @apply bg-brand-200 text-brand-950;
+    background-color: color-mix(in oklch, var(--color-brand-500) 28%, transparent);
+    color: inherit;
+  }
+  /* Controls are for clicking, not selecting: never highlight their labels or icons */
+  header,
+  nav,
+  button,
+  [role="button"],
+  [role="combobox"],
+  [role="tab"],
+  [role="radio"],
+  [role="checkbox"],
+  [role="menuitem"],
+  [role="option"],
+  label,
+  input::placeholder,
+  textarea::placeholder,
+  img,
+  svg {
+    -webkit-user-select: none;
+    user-select: none;
   }
   html {
     scrollbar-width: thin;
