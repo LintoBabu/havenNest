@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "redirects": [
+    { "source": "/", "destination": "https://havennest.vercel.app", "permanent": false }
+  ]
 }

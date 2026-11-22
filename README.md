@@ -140,11 +140,13 @@ Usernames and emails must be unique regardless of letter case. When upgrading an
 - **Google sign-in.** Set `VITE_FIREBASE_API_KEY` in `client/.env` and `FIREBASE_PROJECT_ID` in `server/.env` for the same Firebase project. The client hides the button when its API key is absent.
 - **Password reset email.** Set `RESEND_API_KEY` and `PASSWORD_RESET_FROM` in `server/.env` using a verified sender with [Resend](https://resend.com). Set `CLIENT_URL` to the app's HTTPS URL in production. Reset links expire after 30 minutes. If you forget your email, you can sign in with your username. A password reset still needs access to the account's email inbox.
 
-## Demo backend on Vercel
+## Demo deployment on Vercel
 
 Link a Vercel project rooted at `server`. The Express entry point is `server/index.ts`. Configure a dedicated demo MongoDB database with `MONGO_URI` or the Atlas integration's `MONGODB_URI`, a fresh sensitive `JWT_SECRET`, and `NODE_ENV=production`. Set `MONGO_DB_NAME` when the MongoDB URI does not name the intended database. Once the frontend has a public HTTPS URL, set `CLIENT_URL` to that origin.
 
-Run `pnpm seed` against the dedicated demo database to populate the sample listings and accounts. The seed replaces demo listings and enquiries, so keep it separate from real data. To make the browser app work on Vercel, configure the frontend to forward `/api/*` to the deployed backend and fall back to `index.html` for client-side routes.
+Run `pnpm seed` against the dedicated demo database to populate the sample listings and accounts. The seed replaces demo listings and enquiries, so keep it separate from real data.
+
+Deploy the Vite frontend from `client`. Its Vercel configuration forwards `/api/*` to the demo backend and serves `index.html` for browser routes such as `/sign-in` and shared listing links. Set the backend's `CLIENT_URL` to the frontend origin. If deploying under different domains, update both Vercel configs to match.
 
 ## 🧪 Scripts
 
