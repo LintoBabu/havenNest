@@ -142,6 +142,8 @@ Usernames and emails must be unique regardless of letter case. When upgrading an
 
 ## Demo deployment on Vercel
 
+The [live HavenNest demo](https://havennest.vercel.app/) uses the [HavenNest API](https://havennest-api.vercel.app/api/health) and a separate MongoDB Atlas database seeded with sample listings. The Vercel frontend and backend projects both track `main` in this repository.
+
 Link a Vercel project rooted at `server`. The Express entry point is `server/index.ts`. Configure a dedicated demo MongoDB database with `MONGO_URI` or the Atlas integration's `MONGODB_URI`, a fresh sensitive `JWT_SECRET`, and `NODE_ENV=production`. Set `MONGO_DB_NAME` when the MongoDB URI does not name the intended database. Once the frontend has a public HTTPS URL, set `CLIENT_URL` to that origin.
 
 Run `pnpm seed` against the dedicated demo database to populate the sample listings and accounts. The seed replaces demo listings and enquiries, so keep it separate from real data.
