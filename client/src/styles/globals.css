@@ -19,7 +19,7 @@
 }
 
 .auth-photo-shade {
-  background: radial-gradient(ellipse at 69% 78%, rgb(9 9 11 / 83%), rgb(9 9 11 / 56%) 34%, transparent 73%);
+  background: radial-gradient(ellipse at 83% 17%, rgb(9 9 11 / 83%), rgb(9 9 11 / 56%) 34%, transparent 72%);
 }
 
 @theme {

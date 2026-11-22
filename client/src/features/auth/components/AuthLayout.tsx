@@ -61,7 +61,7 @@ export function AuthLayout({ title, subtitle, children, allowSignedIn = false, v
           </picture>
           <div className="auth-photo-shade absolute inset-0" />
         </div>
-        <div className="absolute right-8 bottom-[17%] left-[27%] text-white lg:pr-4 xl:right-14">
+        <div className="absolute top-[10%] right-8 left-[27%] flex flex-col items-end text-right text-white xl:right-14">
           <h2 className="max-w-md text-3xl leading-tight font-semibold tracking-tight text-balance xl:text-4xl">
             {photo.title}
           </h2>
