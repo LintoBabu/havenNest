@@ -9,7 +9,7 @@ describe("POST /api/auth/sign-up", () => {
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ username: "alice", email: "alice@test.com" });
     expect(res.body.password).toBeUndefined();
-    expect(res.body.avatar).toMatch(/dicebear/);
+    expect(res.body.avatar).toMatch(/dicebear.*notionists/);
     expect(res.headers["set-cookie"]?.[0]).toMatch(/access_token=.*HttpOnly/);
   });
 

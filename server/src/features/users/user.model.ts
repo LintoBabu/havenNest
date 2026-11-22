@@ -1,7 +1,8 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 
-const avatarFor = (username: string) =>
-  `https://api.dicebear.com/9.x/initials/svg?backgroundType=gradientLinear&seed=${encodeURIComponent(username)}`;
+/** A friendly illustrated avatar, unique per username (DiceBear "Notionists", free to use). */
+export const avatarFor = (username: string) =>
+  `https://api.dicebear.com/9.x/notionists/svg?seed=${encodeURIComponent(username)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
 
 const userSchema = new Schema(
   {

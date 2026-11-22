@@ -22,7 +22,8 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 - **Browse and search:** keyword search across title, description and address. You can filter by rent or buy, offers, parking and furnished, sort by date or price, and load more results. Filters live in the URL, so every search can be shared.
 - **Listing pages:** a photo grid with a full-screen viewer (keyboard arrows and Esc work), key facts, price with discount, copy-link, and a way to contact the owner.
 - **Owner tools:** create and edit listings with drag-and-drop photo upload (pick any photo as the cover) and live form validation. You can also delete a listing, with a confirmation step.
-- **Accounts:** sign up, sign in, and optional Google sign-in. You can edit your profile and photo, change your password, and delete your account (which also removes your listings).
+- **Accounts:** sign up (with a live password-strength meter), sign in, one-click **demo account**, and optional Google sign-in. Illustrated avatars by default, or upload your own photo.
+- **Profile dashboard:** cover header, listing stats, and tabs for *My listings*, *Account* and *Security*. Changing your password requires your current one, and deleting your account also removes your listings.
 - **Made for India:** prices in rupees with Indian digit grouping (₹1,45,00,000), shown as lakh and crore on cards (₹45 L, ₹1.2 Cr).
 - **Polished UI:** responsive down to phone size, light/dark/system theme without a flash on load, accessible Radix dropdowns, account menu and dialogs, ₹ price inputs with live Indian formatting, steppers, skeleton loaders and toasts.
 - **Fast:** every photo is served at the size it's shown (WebP/AVIF through responsive `srcset`), off-screen images load lazily, a listing opens instantly from the card you hovered, pages are code-split, and React Compiler memoizes components automatically.

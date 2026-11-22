@@ -15,9 +15,31 @@ describe("PATCH /api/users/:id", () => {
     await agent.patch(`/api/users/${user._id}`).send({ username: "renamed" }).expect(200);
     await api().post("/api/auth/sign-in").send({ email: credentials.email, password: credentials.password }).expect(200);
 
-    await agent.patch(`/api/users/${user._id}`).send({ password: "brandnew1" }).expect(200);
+    await agent
+      .patch(`/api/users/${user._id}`)
+      .send({ password: "brandnew1", currentPassword: credentials.password })
+      .expect(200);
     await api().post("/api/auth/sign-in").send({ email: credentials.email, password: "brandnew1" }).expect(200);
     await api().post("/api/auth/sign-in").send({ email: credentials.email, password: credentials.password }).expect(401);
+  });
+
+  it("requires the correct current password to change the password", async () => {
+    const { agent, user } = await signedInUser();
+    const missing = await agent.patch(`/api/users/${user._id}`).send({ password: "brandnew1" });
+    expect(missing.status).toBe(400);
+    expect(missing.body.message).toMatch(/current password/);
+
+    const wrong = await agent.patch(`/api/users/${user._id}`).send({ password: "brandnew1", currentPassword: "nope123" });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.message).toMatch(/incorrect/);
+  });
+
+  it("never returns the password hash, even after a password change", async () => {
+    const { agent, user, credentials } = await signedInUser();
+    const res = await agent
+      .patch(`/api/users/${user._id}`)
+      .send({ password: "brandnew1", currentPassword: credentials.password });
+    expect(res.body.password).toBeUndefined();
   });
 
   it("rejects an empty update", async () => {

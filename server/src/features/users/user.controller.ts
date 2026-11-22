@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { hashPassword } from "../../utils/password.js";
+import { hashPassword, verifyPassword } from "../../utils/password.js";
 import { currentUserId } from "../../middleware/requireAuth.js";
 import { httpError } from "../../utils/httpError.js";
 import { endSession } from "../auth/auth.session.js";
@@ -22,12 +22,17 @@ export async function getUser(req: Request<IdParams>, res: Response) {
 
 export async function updateUser(req: Request<IdParams, unknown, UpdateUserInput>, res: Response) {
   assertSelf(req, "update");
-  const user = await UserModel.findById(req.params.id);
+  const { password, currentPassword, ...profile } = req.body;
+  const user = await UserModel.findById(req.params.id).select(password ? "+password" : "");
   if (!user) throw httpError(404, "User not found");
 
-  const { password, ...profile } = req.body;
+  if (password) {
+    if (!(await verifyPassword(user.password, currentPassword ?? ""))) {
+      throw httpError(400, "Your current password is incorrect");
+    }
+    user.password = await hashPassword(password);
+  }
   user.set(profile);
-  if (password) user.password = await hashPassword(password);
   await user.save();
 
   res.json(toPublicUser(user));

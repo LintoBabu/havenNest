@@ -5,7 +5,7 @@
 import mongoose from "mongoose";
 import { getEnv } from "../config/env.js";
 import { ListingModel } from "../features/listings/listing.model.js";
-import { UserModel } from "../features/users/user.model.js";
+import { avatarFor, UserModel } from "../features/users/user.model.js";
 import { hashPassword } from "../utils/password.js";
 import { LISTINGS, OWNERS, photosFor } from "./seed-data.js";
 
@@ -17,7 +17,11 @@ async function seed() {
   const owners = await Promise.all(
     OWNERS.map(async (o) => {
       const existing = await UserModel.findOne({ email: o.email });
-      return existing ?? UserModel.create({ ...o, password: await hashPassword(o.password) });
+      if (existing) {
+        existing.avatar = avatarFor(o.username);
+        return existing.save();
+      }
+      return UserModel.create({ ...o, avatar: avatarFor(o.username), password: await hashPassword(o.password) });
     }),
   );
 

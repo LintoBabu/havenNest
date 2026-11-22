@@ -19,8 +19,14 @@ export const UpdateUserSchema = z
     username: usernameSchema.optional(),
     email: emailSchema.optional(),
     password: passwordSchema.optional(),
+    /** Required when changing the password, so a stolen session can't lock the owner out. */
+    currentPassword: z.string().optional(),
     avatar: z.url({ error: "Avatar must be a URL" }).optional(),
   })
-  .refine((data) => Object.values(data).some((v) => v !== undefined), "Nothing to update");
+  .refine((data) => Object.entries(data).some(([k, v]) => k !== "currentPassword" && v !== undefined), "Nothing to update")
+  .refine((data) => !data.password || Boolean(data.currentPassword), {
+    message: "Enter your current password to set a new one",
+    path: ["currentPassword"],
+  });
 
 export type UpdateUserInput = z.infer<typeof UpdateUserSchema>;

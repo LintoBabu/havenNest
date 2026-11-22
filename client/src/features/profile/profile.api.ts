@@ -3,7 +3,14 @@ import { apiRequest } from "@/lib/api-client";
 import type { User } from "@/types/api";
 import { useAuthStore } from "../auth/auth.store";
 
-export type ProfileUpdate = Partial<{ username: string; email: string; password: string; avatar: string }>;
+export type ProfileUpdate = Partial<{
+  username: string;
+  email: string;
+  avatar: string;
+  password: string;
+  /** Required by the API whenever `password` is set. */
+  currentPassword: string;
+}>;
 
 export function useUpdateProfile(userId: string) {
   const setUser = useAuthStore((s) => s.setUser);
