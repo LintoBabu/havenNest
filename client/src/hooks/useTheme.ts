@@ -1,25 +1,30 @@
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark";
 
-const prefersDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
+const deviceTheme = () => window.matchMedia("(prefers-color-scheme: dark)");
+const readDeviceTheme = (): Theme => deviceTheme().matches ? "dark" : "light";
 
-/** Adds or removes the `dark` class on <html>. */
-export function applyTheme(theme: Theme) {
-  const dark = theme === "dark" || (theme === "system" && prefersDark());
-  document.documentElement.classList.toggle("dark", dark);
+function subscribeToDeviceTheme(onChange: () => void) {
+  const preference = deviceTheme();
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
 }
 
-export const useTheme = create<{ theme: Theme; setTheme: (theme: Theme) => void }>()(
+export const useTheme = create<{ theme: Theme | "system"; setTheme: (theme: Theme) => void }>()(
   persist(
     (set) => ({
       theme: "system",
-      setTheme: (theme) => {
-        applyTheme(theme);
-        set({ theme });
-      },
+      setTheme: (theme) => set({ theme }),
     }),
-    { name: "havennest-theme", onRehydrateStorage: () => (state) => state && applyTheme(state.theme) },
+    { name: "havennest-theme" },
   ),
 );
+
+export function useResolvedTheme(): Theme {
+  const theme = useTheme((state) => state.theme);
+  const preference = useSyncExternalStore(subscribeToDeviceTheme, readDeviceTheme);
+  return theme === "dark" || theme === "light" ? theme : preference;
+}

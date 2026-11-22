@@ -28,7 +28,7 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 - **Member profiles.** Open a member from an enquiry or a listing to see their public profile details and listings. The profile view is available to signed-in users.
 - **Enquiries.** Send questions to listing owners, review received and sent messages, and delete your copy of an enquiry. The other participant keeps their copy until they delete it too.
 - **Made for India:** prices in rupees with Indian digit grouping (₹1,45,00,000), shown as lakh and crore on cards (₹45 L, ₹1.2 Cr).
-- **Polished UI:** responsive down to phone size, light/dark/system theme without a flash on load, accessible Radix dropdowns, account menu and dialogs, ₹ price inputs with live Indian formatting, steppers, skeleton loaders and toasts.
+- **Polished UI:** responsive down to phone size, device theme by default with a saved Light or Dark choice, accessible Radix dropdowns, account menu and dialogs, ₹ price inputs with live Indian formatting, steppers, skeleton loaders and toasts.
 - **Loading behavior.** Search requests the first page while the route code loads and keeps the current cards visible when filters change. Responsive photos use CDN resizing on supported hosts, and cards below the first result use native lazy loading. The account pages use one responsive photo on desktop and skip the download on smaller screens.
 - **Realistic demo data.** `pnpm seed` creates 24 homes across Kerala, Bengaluru and Chennai from four owners, with photos, rupee prices, built-up areas, and rental or sale terms.
 

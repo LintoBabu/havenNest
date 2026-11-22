@@ -4,9 +4,22 @@
 /* Dark mode follows a `.dark` class on <html>, set by the theme toggle */
 @custom-variant dark (&:where(.dark, .dark *));
 
+@media (min-width: 64rem) {
+  .auth-stage {
+    background: linear-gradient(105deg, var(--color-canvas) 8%, color-mix(in oklab, var(--color-canvas), var(--color-brand-200) 32%) 40%, var(--color-brand-800) 70%);
+  }
+
+  .dark .auth-stage {
+    background: linear-gradient(105deg, var(--color-zinc-950) 8%, var(--color-brand-950) 54%, var(--color-brand-900) 70%);
+  }
+}
+
 .auth-photo {
-  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 45%) 10%, black 25%), linear-gradient(to top, transparent, black 12%);
-  mask-composite: intersect;
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 40%) 13%, rgb(0 0 0 / 90%) 30%, black 38%);
+}
+
+.auth-photo-shade {
+  background: radial-gradient(ellipse at 69% 78%, rgb(9 9 11 / 83%), rgb(9 9 11 / 56%) 34%, transparent 73%);
 }
 
 @theme {

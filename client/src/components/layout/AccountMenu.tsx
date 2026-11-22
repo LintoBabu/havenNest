@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "react-router";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Check, Heart, House, Inbox, LogOut, Monitor, Moon, Plus, Sun, UserRound } from "lucide-react";
+import { Check, Heart, House, Inbox, LogOut, Moon, Plus, Sun, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useSignOut } from "@/features/auth/auth.api";
 import type { User } from "@/types/api";
-import { useTheme, type Theme } from "@/hooks/useTheme";
+import { useResolvedTheme, useTheme, type Theme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
 const itemClass = cn(
@@ -15,14 +15,14 @@ const itemClass = cn(
 const THEMES: { value: Theme; label: string; icon: typeof Sun }[] = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
 ];
 
 /** Avatar button that opens a menu with account links, theme choice and sign out. */
 export function AccountMenu({ user }: { user: User }) {
   const navigate = useNavigate();
   const signOut = useSignOut();
-  const { theme, setTheme } = useTheme();
+  const theme = useResolvedTheme();
+  const setTheme = useTheme((state) => state.setTheme);
 
   return (
     <Menu.Root>

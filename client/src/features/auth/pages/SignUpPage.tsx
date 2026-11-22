@@ -37,6 +37,7 @@ export default function SignUpPage() {
 
   return (
     <AuthLayout
+      visual="signUp"
       title="Create your account"
       subtitle={
         <>
