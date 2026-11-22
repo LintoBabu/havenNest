@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { FilterQuery, SortOrder } from "mongoose";
+import type { QueryFilter, SortOrder } from "mongoose";
 import { currentUserId } from "../../middleware/requireAuth.js";
 import { httpError } from "../../utils/httpError.js";
 import { ListingModel, type Listing } from "./listing.model.js";
@@ -64,7 +64,7 @@ const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"
 export async function searchListings(req: Request, res: Response) {
   const query = SearchListingsSchema.parse(req.query);
 
-  const filter: FilterQuery<Listing> = {};
+  const filter: QueryFilter<Listing> = {};
   if (query.q) {
     const pattern = new RegExp(escapeRegex(query.q), "i");
     filter.$or = [{ title: pattern }, { description: pattern }, { address: pattern }];
@@ -78,7 +78,8 @@ export async function searchListings(req: Request, res: Response) {
   const results = await ListingModel.find(filter)
     .sort(SORTS[query.sort])
     .skip((query.page - 1) * query.limit)
-    .limit(query.limit + 1);
+    .limit(query.limit + 1)
+    .lean(); // plain objects: much faster than full documents for read-only lists
 
   res.json({
     listings: results.slice(0, query.limit),

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { responsiveImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 /** A grid of photos (1 large + up to 4 small) with a full-screen viewer. */
@@ -36,7 +37,15 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
           onClick={() => setOpen(0)}
           className={cn("relative aspect-[16/10] md:aspect-auto md:h-[460px]", thumbs.length ? "md:col-span-2 md:row-span-2" : "")}
         >
-          <img src={images[0]} alt={`${title}, photo 1`} className="size-full object-cover transition hover:brightness-95" />
+          <img
+            {...responsiveImage(images[0]!, thumbs.length ? "(min-width: 768px) 50vw, 100vw" : "100vw", 2000)}
+            alt={`${title}, photo 1`}
+            width={1280}
+            height={800}
+            fetchPriority="high"
+            decoding="async"
+            className="size-full object-cover transition hover:brightness-95"
+          />
         </button>
         {thumbs.map((src, i) => (
           <button
@@ -45,7 +54,15 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
             onClick={() => setOpen(i + 1)}
             className={cn("relative hidden md:block", thumbs.length < 3 ? "md:row-span-2" : "")}
           >
-            <img src={src} alt={`${title}, photo ${i + 2}`} className="size-full object-cover transition hover:brightness-95" />
+            <img
+              {...responsiveImage(src, "25vw", 960)}
+              alt={`${title}, photo ${i + 2}`}
+              width={640}
+              height={480}
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover transition hover:brightness-95"
+            />
           </button>
         ))}
       </div>
@@ -68,7 +85,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
           onClick={() => setOpen(null)}
         >
           <img
-            src={images[open]}
+            {...responsiveImage(images[open]!, "90vw", 2000)}
             alt={`${title}, photo ${open + 1}`}
             className="max-h-[85vh] max-w-full rounded-xl object-contain"
             onClick={(e) => e.stopPropagation()}

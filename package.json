@@ -1,28 +1,23 @@
 {
   "name": "havennest",
   "private": true,
-  "description": "HavenNest: full-stack real estate marketplace built with the MERN stack and TypeScript",
+  "description": "HavenNest: full-stack real estate marketplace built with React, Express, MongoDB and TypeScript",
   "author": "Linto Babu",
   "license": "MIT",
-  "workspaces": [
-    "server",
-    "client"
-  ],
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=26"
   },
   "scripts": {
-    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
-    "build": "npm run build -w server && npm run build -w client",
-    "start": "npm run start -w server",
-    "seed": "npm run seed -w server",
-    "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
+    "dev": "pnpm --parallel --stream -r dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @havennest/server start",
+    "seed": "pnpm --filter @havennest/server seed",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
     "db:up": "docker compose up -d mongo",
     "db:down": "docker compose down"
-  },
-  "devDependencies": {
-    "concurrently": "^9.2.5"
   }
 }

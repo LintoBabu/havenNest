@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSignUp } from "../auth.api";
 import { AuthLayout } from "../components/AuthLayout";
@@ -58,7 +59,7 @@ export default function SignUpPage() {
           {(a) => <Input {...a} type="email" autoComplete="email" placeholder="you@example.com" {...register("email")} />}
         </Field>
         <Field label="Password" hint="At least 6 characters" error={formState.errors.password?.message}>
-          {(a) => <Input {...a} type="password" autoComplete="new-password" {...register("password")} />}
+          {(a) => <PasswordInput {...a} autoComplete="new-password" {...register("password")} />}
         </Field>
         <Button type="submit" size="lg" loading={signUp.isPending} className="mt-2">
           Create account

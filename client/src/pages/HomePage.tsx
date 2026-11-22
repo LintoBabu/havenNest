@@ -2,13 +2,15 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, BadgeCheck, Camera, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { buttonClasses } from "@/components/ui/button-styles";
 import { ListingCard, ListingCardSkeleton, ListingGrid } from "@/features/listings/components/ListingCard";
 import { toSearchQuery, useListingPreview } from "@/features/listings/listings.api";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { responsiveImage } from "@/lib/images";
 import type { ListingSearchParams } from "@/types/api";
 
-const HERO_IMAGE = "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=80";
+const HERO_IMAGE = "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9";
 
 const ROWS: { title: string; subtitle: string; params: Partial<ListingSearchParams> }[] = [
   { title: "Special offers", subtitle: "Homes with a reduced price right now", params: { offer: true } },
@@ -36,16 +38,18 @@ function HeroSearch() {
       role="search"
       className="mt-8 flex w-full max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-zinc-950/20 sm:flex-row dark:bg-zinc-900"
     >
-      <select
+      <Select
+        label="Rent or buy"
+        variant="ghost"
         value={type}
-        onChange={(e) => setType(e.target.value as ListingSearchParams["type"])}
-        aria-label="Rent or buy"
-        className="h-12 rounded-xl bg-zinc-100 px-3 text-sm font-medium text-zinc-800 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100"
-      >
-        <option value="all">Rent or buy</option>
-        <option value="rent">Rent</option>
-        <option value="sale">Buy</option>
-      </select>
+        onChange={setType}
+        options={[
+          { value: "all", label: "Rent or buy" },
+          { value: "rent", label: "Rent" },
+          { value: "sale", label: "Buy" },
+        ]}
+        className="h-12 w-full gap-1.5 sm:w-auto"
+      />
       <div className="relative flex-1">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-zinc-400" />
         <input
@@ -94,7 +98,13 @@ export default function HomePage() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
-        <img src={HERO_IMAGE} alt="" className="absolute inset-0 -z-10 size-full object-cover" fetchPriority="high" />
+        <img
+          {...responsiveImage(HERO_IMAGE, "100vw", 2000)}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 -z-10 size-full object-cover"
+        />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-zinc-950/85 via-zinc-950/60 to-zinc-950/20" />
         <div className="container-page flex min-h-[78vh] flex-col justify-center py-24 text-white">
           <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm ring-1 ring-white/20 backdrop-blur">

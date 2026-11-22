@@ -1,0 +1,18 @@
+packages:
+  - server
+  - client
+
+# Firebase's Firestore module pins an old gRPC with known security issues.
+# HavenNest doesn't use Firestore, but force the patched version anyway.
+overrides:
+  "@grpc/grpc-js": ^1.14.7
+
+minimumReleaseAgeExclude:
+  - mongodb-memory-server-core@11.4.0
+  - mongodb-memory-server@11.4.0
+
+allowBuilds:
+  '@firebase/util': false
+  esbuild: true
+  mongodb-memory-server: true
+  protobufjs: false

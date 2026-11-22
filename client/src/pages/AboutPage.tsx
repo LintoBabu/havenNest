@@ -2,12 +2,12 @@ import { Database, KeyRound, Layers, Server, TestTube2, Workflow } from "lucide-
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const STACK = [
-  { icon: Layers, title: "Front end", text: "React 19, TypeScript, React Router 7, TanStack Query, Zustand, React Hook Form, Tailwind CSS v4" },
-  { icon: Server, title: "API", text: "Node.js, Express 5, TypeScript, Zod validation, feature-based structure with REST routes" },
+  { icon: Layers, title: "Front end", text: "React 19 + React Compiler, TypeScript 7, Vite 8, React Router 8, TanStack Query, Zustand, React Hook Form, Tailwind CSS v4" },
+  { icon: Server, title: "API", text: "Node.js 26, Express 5, TypeScript 7, Zod validation, feature-based structure with REST routes" },
   { icon: Database, title: "Data", text: "MongoDB with Mongoose, Cloudinary for image storage" },
-  { icon: KeyRound, title: "Auth", text: "JWT in httpOnly cookies, bcrypt password hashing, optional Google sign-in via Firebase" },
+  { icon: KeyRound, title: "Auth", text: "JWT (jose) in httpOnly cookies, Argon2id password hashing, optional Google sign-in via Firebase" },
   { icon: TestTube2, title: "Testing", text: "Vitest + Supertest API tests on an in-memory MongoDB, React Testing Library" },
-  { icon: Workflow, title: "Tooling", text: "npm workspaces, ESLint, strict TypeScript, Docker Compose, GitHub Actions CI" },
+  { icon: Workflow, title: "Tooling", text: "pnpm workspaces, ESLint, strict TypeScript, Docker Compose, GitHub Actions CI" },
 ];
 
 export default function AboutPage() {

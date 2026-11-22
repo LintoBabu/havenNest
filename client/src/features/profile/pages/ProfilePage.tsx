@@ -10,6 +10,7 @@ import { buttonClasses } from "@/components/ui/button-styles";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Card, EmptyState } from "@/components/ui/Feedback";
 import { Field, Input } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useSignOut } from "@/features/auth/auth.api";
 import { useCurrentUser } from "@/features/auth/auth.store";
 import { ListingCard, ListingCardSkeleton, ListingGrid } from "@/features/listings/components/ListingCard";
@@ -96,7 +97,7 @@ function ProfileForm({ user }: { user: User }) {
           {(a) => <Input {...a} type="email" autoComplete="email" {...register("email")} />}
         </Field>
         <Field label="New password" hint="Leave empty to keep your current password" error={formState.errors.password?.message} className="sm:col-span-2">
-          {(a) => <Input {...a} type="password" autoComplete="new-password" {...register("password")} />}
+          {(a) => <PasswordInput {...a} autoComplete="new-password" {...register("password")} />}
         </Field>
         <div className="sm:col-span-2">
           <Button type="submit" loading={updateProfile.isPending} disabled={!formState.isDirty}>
@@ -114,7 +115,7 @@ function MyListings({ userId }: { userId: string }) {
   const [toDelete, setToDelete] = useState<Listing | null>(null);
 
   return (
-    <section className="mt-12">
+    <section id="listings" className="mt-12 scroll-mt-24">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-2xl font-semibold tracking-tight">
           Your listings {listings && <span className="text-zinc-400">({listings.length})</span>}

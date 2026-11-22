@@ -3,11 +3,11 @@ import { verifySessionToken } from "../features/auth/auth.session.js";
 import { httpError } from "../utils/httpError.js";
 
 /** Rejects the request unless it carries a valid session cookie. Sets `req.user = { id }`. */
-export const requireAuth: RequestHandler = (req, _res, next) => {
+export const requireAuth: RequestHandler = async (req, _res, next) => {
   const token: string | undefined = req.cookies?.access_token;
   if (!token) return next(httpError(401, "You are not signed in"));
 
-  const userId = verifySessionToken(token);
+  const userId = await verifySessionToken(token);
   if (!userId) return next(httpError(401, "Your session has expired, please sign in again"));
 
   req.user = { id: userId };

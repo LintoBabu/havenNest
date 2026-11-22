@@ -42,6 +42,3 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cn(inputClasses, "min-h-32 resize-y", className)} {...props} />;
 }
 
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(inputClasses, "cursor-pointer pr-8", className)} {...props} />;
-}

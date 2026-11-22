@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router";
 import { Menu, Plus, Search, X } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button-styles";
 import { useCurrentUser } from "@/features/auth/auth.store";
 import { cn } from "@/lib/utils";
+import { AccountMenu } from "./AccountMenu";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -14,12 +15,11 @@ const NAV_LINKS = [
   { to: "/about", label: "About" },
 ];
 
+/** Remounted (via `key`) whenever the URL's search term changes, so it always starts in sync. */
 function SearchBox({ className }: { className?: string }) {
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");
   const navigate = useNavigate();
-
-  useEffect(() => setQ(params.get("q") ?? ""), [params]);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -47,9 +47,12 @@ function UserMenu() {
   const user = useCurrentUser();
   if (!user) {
     return (
-      <Link to="/sign-in" className={buttonClasses({ size: "sm" })}>
-        Sign in
-      </Link>
+      <>
+        <ThemeToggle />
+        <Link to="/sign-in" className={buttonClasses({ size: "sm" })}>
+          Sign in
+        </Link>
+      </>
     );
   }
   return (
@@ -57,18 +60,19 @@ function UserMenu() {
       <Link to="/listings/new" className={cn(buttonClasses({ size: "sm", variant: "secondary" }), "hidden xl:inline-flex")}>
         <Plus className="size-4" /> List property
       </Link>
-      <Link to="/profile" aria-label="Your profile" className="rounded-full ring-2 ring-transparent transition hover:ring-brand-400">
-        <img src={user.avatar} alt="" referrerPolicy="no-referrer" className="size-9 rounded-full object-cover" />
-      </Link>
+      <AccountMenu user={user} />
     </div>
   );
 }
 
 export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-
-  useEffect(() => setMenuOpen(false), [location]);
+  const [params] = useSearchParams();
+  const searchKey = params.get("q") ?? "";
+  // The menu belongs to the page it was opened on, so it closes by itself after navigating
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
+  const menuOpen = menuOpenOn === location.key;
+  const toggleMenu = () => setMenuOpenOn(menuOpen ? null : location.key);
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-white/80 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/80">
@@ -86,13 +90,12 @@ export function Navbar() {
             </NavLink>
           ))}
         </nav>
-        <SearchBox className="ml-auto hidden w-72 md:block" />
+        <SearchBox key={searchKey} className="ml-auto hidden w-72 md:block" />
         <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <ThemeToggle />
           <UserMenu />
           <button
             type="button"
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={toggleMenu}
             className="grid size-10 place-items-center rounded-xl hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
@@ -105,7 +108,7 @@ export function Navbar() {
       {menuOpen && (
         <div className="animate-fade-in border-t border-zinc-200 lg:hidden dark:border-zinc-800">
           <div className="container-page flex flex-col gap-1 py-4">
-            <SearchBox className="mb-3 md:hidden" />
+            <SearchBox key={searchKey} className="mb-3 md:hidden" />
             {NAV_LINKS.map((link) => (
               <Link key={link.label} to={link.to} className="rounded-lg px-3 py-2.5 font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">
                 {link.label}

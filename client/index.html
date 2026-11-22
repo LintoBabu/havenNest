@@ -6,6 +6,9 @@
     <meta name="description" content="HavenNest: find homes to rent or buy, and list your own property in minutes." />
     <meta name="theme-color" content="#0f766e" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Open the connection to the photo CDN early; listing photos are the biggest downloads -->
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
     <title>HavenNest · Find your next home</title>
     <script>
       // Apply the saved theme before first paint to avoid a flash of the wrong colours

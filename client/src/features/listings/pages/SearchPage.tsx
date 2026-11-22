@@ -86,8 +86,8 @@ export default function SearchPage() {
         ) : (
           <>
             <ListingGrid>
-              {listings.map((listing) => (
-                <ListingCard key={listing._id} listing={listing} />
+              {listings.map((listing, i) => (
+                <ListingCard key={listing._id} listing={listing} eager={i < 4} />
               ))}
             </ListingGrid>
             {hasNextPage && (

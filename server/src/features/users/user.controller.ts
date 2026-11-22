@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "../../utils/password.js";
 import { currentUserId } from "../../middleware/requireAuth.js";
 import { httpError } from "../../utils/httpError.js";
 import { endSession } from "../auth/auth.session.js";
@@ -27,7 +27,7 @@ export async function updateUser(req: Request<IdParams, unknown, UpdateUserInput
 
   const { password, ...profile } = req.body;
   user.set(profile);
-  if (password) user.password = await bcrypt.hash(password, 10);
+  if (password) user.password = await hashPassword(password);
   await user.save();
 
   res.json(toPublicUser(user));

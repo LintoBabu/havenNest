@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { uploadImage } from "@/hooks/useImageUpload";
+import { thumbnail } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 type ImageUploaderProps = {
@@ -84,7 +85,7 @@ export function ImageUploader({ value, onChange, max, error }: ImageUploaderProp
         <ul className="grid grid-cols-3 gap-3">
           {value.map((url, i) => (
             <li key={url} className="group relative aspect-square overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
-              <img src={url} alt={`Photo ${i + 1}`} className="size-full object-cover" />
+              <img src={thumbnail(url)} alt={`Photo ${i + 1}`} loading="lazy" decoding="async" className="size-full object-cover" />
               {i === 0 && (
                 <span className="absolute top-2 left-2 rounded-full bg-zinc-900/75 px-2 py-0.5 text-[11px] font-semibold text-white">Cover</span>
               )}

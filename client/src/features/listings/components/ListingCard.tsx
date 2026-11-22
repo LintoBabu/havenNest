@@ -1,31 +1,73 @@
 import { Link } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Bath, BedDouble, MapPin } from "lucide-react";
 import { Badge, Skeleton } from "@/components/ui/Feedback";
-import { formatPrice } from "@/lib/utils";
+import { responsiveImage } from "@/lib/images";
+import { cn, formatPrice, formatPriceShort } from "@/lib/utils";
 import type { Listing } from "@/types/api";
+import { listingKeys } from "../listings.api";
 
-export function ListingPrice({ listing, className }: { listing: Listing; className?: string }) {
+/** Matches the grid: 1 column on phones, 2 on tablets, 3–4 on desktops. */
+const CARD_SIZES = "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+
+const preloadDetailsPage = () => void import("../pages/ListingDetailsPage");
+
+type ListingPriceProps = {
+  listing: Listing;
+  className?: string;
+  /** Use lakh/crore short form (₹45 L, ₹1.2 Cr), for cards where space is tight. */
+  short?: boolean;
+};
+
+export function ListingPrice({ listing, className, short = false }: ListingPriceProps) {
+  const format = short ? formatPriceShort : formatPrice;
   const current = listing.offer ? listing.discountPrice : listing.price;
   return (
-    <p className={className}>
-      <span className="font-semibold">{formatPrice(current)}</span>
-      {listing.type === "rent" && <span className="text-zinc-500"> / month</span>}
-      {listing.offer && <span className="ml-2 text-sm text-zinc-400 line-through">{formatPrice(listing.price)}</span>}
+    <p className={cn("flex items-baseline gap-2 whitespace-nowrap", className)}>
+      <span className="font-semibold tracking-tight">
+        {format(current)}
+        {listing.type === "rent" && (
+          <span className="ml-0.5 text-[0.7em] font-medium text-zinc-500" title="per month">
+            /mo
+          </span>
+        )}
+      </span>
+      {listing.offer && <span className="text-[0.75em] text-zinc-400 line-through">{format(listing.price)}</span>}
     </p>
   );
 }
 
-export function ListingCard({ listing }: { listing: Listing }) {
+type ListingCardProps = {
+  listing: Listing;
+  /** Load the photo immediately (for cards visible on first paint). */
+  eager?: boolean;
+};
+
+export function ListingCard({ listing, eager = false }: ListingCardProps) {
+  const queryClient = useQueryClient();
+  // On hover/focus: preload the details page code and hand it the listing we already have,
+  // so opening it is instant with no loading state.
+  const prefetch = () => {
+    preloadDetailsPage();
+    queryClient.setQueryData(listingKeys.detail(listing._id), (cached?: Listing) => cached ?? listing);
+  };
+
   return (
     <Link
       to={`/listings/${listing._id}`}
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
       className="group animate-fade-in flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-zinc-200/80 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-zinc-900/5 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
         <img
-          src={listing.images[0]}
+          {...responsiveImage(listing.images[0]!, CARD_SIZES, 960)}
           alt=""
-          loading="lazy"
+          width={640}
+          height={480}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
+          decoding="async"
           className="size-full object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute top-3 left-3 flex gap-1.5">
@@ -40,7 +82,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <span className="truncate">{listing.address}</span>
         </p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <ListingPrice listing={listing} />
+          <ListingPrice listing={listing} short />
           <div className="flex shrink-0 gap-3 text-xs text-zinc-500">
             <span className="flex items-center gap-1" title={`${listing.bedrooms} bedrooms`}>
               <BedDouble className="size-4" /> {listing.bedrooms}

@@ -1,6 +1,6 @@
 import { Armchair, Car, RotateCcw, Tag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Select } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Select";
 import { SegmentedControl, ToggleChip } from "@/components/ui/Toggle";
 import type { ListingSearchParams, ListingSort } from "@/types/api";
 
@@ -48,20 +48,13 @@ export function SearchFilters({ value, onChange, onReset }: SearchFiltersProps) 
           </Button>
         )}
       </div>
-      <label className="flex items-center gap-2 text-sm text-zinc-500">
-        Sort
-        <Select
-          value={value.sort}
-          onChange={(e) => onChange({ sort: e.target.value as ListingSort })}
-          className="w-auto py-2"
-        >
-          {SORT_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
-      </label>
+      <Select
+        label="Sort listings"
+        value={value.sort}
+        onChange={(sort) => onChange({ sort })}
+        options={SORT_OPTIONS}
+        className="w-full sm:w-56"
+      />
     </div>
   );
 }

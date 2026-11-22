@@ -1,9 +1,10 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Armchair, Car, Tag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Feedback";
 import { Field, Input, Textarea } from "@/components/ui/Field";
+import { PriceInput, Stepper } from "@/components/ui/NumberInputs";
 import { SegmentedControl, ToggleChip } from "@/components/ui/Toggle";
 import { ImageUploader } from "./ImageUploader";
 import { listingFormSchema, MAX_IMAGES, type ListingFormValues } from "../listing.schema";
@@ -15,8 +16,6 @@ type ListingFormProps = {
   requireChanges?: boolean;
   onSubmit: (values: ListingFormValues) => Promise<unknown>;
 };
-
-const numberField = { valueAsNumber: true } as const;
 
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
@@ -36,13 +35,12 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
     register,
     control,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<ListingFormValues>({ resolver: zodResolver(listingFormSchema), defaultValues });
 
-  const type = watch("type");
-  const offer = watch("offer");
-  const priceHint = type === "rent" ? "Per month, in USD" : "Total price, in USD";
+  // useWatch (unlike watch()) is a proper hook, so React Compiler can optimise this component
+  const [type, offer] = useWatch({ control, name: ["type", "offer"] });
+  const priceHint = type === "rent" ? "Rent per month" : "Total asking price";
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
@@ -76,10 +74,26 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
       <Section title="Details" description="Rooms and amenities.">
         <div className="grid grid-cols-2 gap-4">
           <Field label="Bedrooms" error={errors.bedrooms?.message}>
-            {(a) => <Input {...a} type="number" min={1} max={20} {...register("bedrooms", numberField)} />}
+            {(a) => (
+              <Controller
+                control={control}
+                name="bedrooms"
+                render={({ field }) => (
+                  <Stepper id={a.id} label="Bedrooms" min={1} max={20} value={field.value} onChange={field.onChange} />
+                )}
+              />
+            )}
           </Field>
           <Field label="Bathrooms" error={errors.bathrooms?.message}>
-            {(a) => <Input {...a} type="number" min={1} max={20} {...register("bathrooms", numberField)} />}
+            {(a) => (
+              <Controller
+                control={control}
+                name="bathrooms"
+                render={({ field }) => (
+                  <Stepper id={a.id} label="Bathrooms" min={1} max={20} value={field.value} onChange={field.onChange} />
+                )}
+              />
+            )}
           </Field>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -106,7 +120,15 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
 
       <Section title="Pricing" description="Set a regular price, and optionally a special offer.">
         <Field label="Regular price" hint={priceHint} error={errors.price?.message}>
-          {(a) => <Input {...a} type="number" min={1} {...register("price", numberField)} />}
+          {(a) => (
+              <Controller
+                control={control}
+                name="price"
+                render={({ field }) => (
+                  <PriceInput {...a} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="0" />
+                )}
+              />
+            )}
         </Field>
         <Controller
           control={control}
@@ -119,7 +141,15 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
         />
         {offer && (
           <Field label="Discounted price" hint={priceHint} error={errors.discountPrice?.message}>
-            {(a) => <Input {...a} type="number" min={0} {...register("discountPrice", numberField)} />}
+            {(a) => (
+              <Controller
+                control={control}
+                name="discountPrice"
+                render={({ field }) => (
+                  <PriceInput {...a} value={field.value} onChange={field.onChange} onBlur={field.onBlur} placeholder="0" />
+                )}
+              />
+            )}
           </Field>
         )}
       </Section>

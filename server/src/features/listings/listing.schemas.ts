@@ -14,7 +14,7 @@ const ListingFields = z.object({
     .max(2000, "Description must be at most 2000 characters"),
   address: z.string({ error: "Address is required" }).trim().min(3, "Address is required").max(200),
   type: z.enum(LISTING_TYPES, { error: "Type must be rent or sale" }),
-  price: z.coerce.number().int("Price must be a whole number").min(1, "Price must be positive").max(100_000_000),
+  price: z.coerce.number().int("Price must be a whole number").min(1, "Price must be positive").max(10_000_000_000, "Price is too high"),
   offer: z.boolean().default(false),
   discountPrice: z.coerce.number().int().min(0, "Discount price cannot be negative").default(0),
   bedrooms: z.coerce.number().int().min(1, "At least 1 bedroom").max(20, "At most 20 bedrooms"),
