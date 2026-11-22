@@ -1,49 +1,24 @@
-import express from "express";
+import "dotenv/config"; // must be the first import so every module sees the env vars
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-import cors from "cors";
-import userRouter from "./routes/user_route.js";
-import authRouter from "./routes/auth_route.js";
-import listingRouter from "./routes/listing_route.js";
-import uploadRouter from './routes/upload_route.js';
-import cookieParser from "cookie-parser";
+import app from "./app.js";
 
-dotenv.config();
+const required = ["MONGO", "JWT_SECRET"];
+const missing = required.filter((key) => !process.env[key]);
+if (missing.length) {
+  console.error(`Missing environment variables: ${missing.join(", ")}. See .env.example.`);
+  process.exit(1);
+}
 
-mongoose
-  .connect(process.env.MONGO)
-  .then(() => {
-    console.log("Connected to DB");
-  })
-  .catch((err) => {
-    console.log(err);
-  });
+const PORT = process.env.PORT || 3000;
 
-const app = express();
+try {
+  await mongoose.connect(process.env.MONGO);
+  console.log("Connected to MongoDB");
+} catch (err) {
+  console.error("Could not connect to MongoDB:", err.message);
+  process.exit(1);
+}
 
-app.use(cors({
-  origin: "http://localhost:5173", 
-  credentials: true, 
-}));
-
-app.use(express.json());
-app.use(cookieParser());
-
-app.use("/api/user", userRouter);
-app.use("/api/auth", authRouter);
-app.use("/api/listing", listingRouter);
-app.use("/api/upload", uploadRouter);
-
-app.listen(3000, () => {
-  console.log("server is running on port 3000!");
-});
-
-app.use((err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal Server Error";
-  return res.status(statusCode).json({
-    success: false,
-    statusCode,
-    message,
-  });
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
 });

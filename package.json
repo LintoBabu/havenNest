@@ -1,16 +1,18 @@
 {
-  "name": "mern-_-stack",
+  "name": "real-estate-mern",
   "version": "1.0.0",
-  "main": "index.js",
   "type": "module",
   "scripts": {
     "dev": "nodemon api/index.js",
-    "start": "node api/index.js"
+    "start": "node api/index.js",
+    "seed": "node api/seed.js",
+    "test": "vitest run",
+    "lint": "eslint api"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "author": "Linto Babu",
+  "license": "MIT",
+  "description": "HavenNest: full-stack real estate marketplace (MongoDB, Express, React, Node)",
   "dependencies": {
     "bcryptjs": "^3.0.2",
     "cloudinary": "^1.41.3",
@@ -21,7 +23,18 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.15.1",
     "multer": "^2.0.1",
-    "multer-storage-cloudinary": "^4.0.0",
-    "nodemon": "^3.1.10"
+    "multer-storage-cloudinary": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
+    "mongodb-memory-server": "^10.4.3",
+    "nodemon": "^3.1.10",
+    "supertest": "^7.3.2",
+    "vitest": "^3.2.7"
   }
 }

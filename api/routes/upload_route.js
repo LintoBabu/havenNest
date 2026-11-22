@@ -1,17 +1,12 @@
-import express from 'express';
-import { upload } from '../utils/cloudinary.js';
+import express from "express";
+import { uploadImage } from "../utils/cloudinary.js";
+import { verifyToken } from "../utils/verifyUser.js";
 
 const router = express.Router();
 
-router.post('/image', upload.single('image'), (req, res) => {
-  try {
-    res.status(200).json({
-      success: true,
-      url: req.file.path,
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
+// Only signed-in users can upload images
+router.post("/image", verifyToken, uploadImage, (req, res) => {
+  res.status(200).json({ success: true, url: req.file.path });
 });
 
 export default router;

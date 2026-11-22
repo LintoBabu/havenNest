@@ -1,8 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import {
-  deleteUser,
-  updateUser,
-} from "../../../../api/controllers/user_controller";
 
 const initialState = {
   currentUser: null,
@@ -10,57 +6,46 @@ const initialState = {
   loading: false,
 };
 
+const start = (state) => {
+  state.loading = true;
+  state.error = null;
+};
+const fail = (state, action) => {
+  state.error = action.payload;
+  state.loading = false;
+};
+const signedOut = (state) => {
+  state.currentUser = null;
+  state.loading = false;
+  state.error = null;
+};
+
 const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    signInStart: (state) => {
-      state.loading = true;
-    },
+    signInStart: start,
     signInSuccess: (state, action) => {
       state.currentUser = action.payload;
       state.loading = false;
       state.error = null;
     },
-    signInFailure: (state, action) => {
-      state.error = action.payload;
-      state.loading = false;
-    },
-    updateUserStart: (state) => {
-      state.loading = true;
-    },
+    signInFailure: fail,
+    updateUserStart: start,
     updateUserSuccess: (state, action) => {
       state.currentUser = action.payload;
       state.loading = false;
       state.error = null;
     },
-    updateUserFailure: (state, action) => {
-      state.error = action.payload;
-      state.loading = false;
-    },
-    deleteUserStart: (state) => {
-      state.loading = true;
-    },
-    deleteUserSuccess: (state) => {
-      state.currentUser = null;
-      state.loading = false;
+    updateUserFailure: fail,
+    deleteUserStart: start,
+    deleteUserSuccess: signedOut,
+    deleteUserFailure: fail,
+    signOutUserStart: start,
+    signOutUserSuccess: signedOut,
+    signOutUserFailure: fail,
+    clearError: (state) => {
       state.error = null;
-    },
-    deleteUserFailure: (state, action) => {
-      state.error = action.payload;
-      state.loading = false;
-    },
-    SignOutUserStart: (state) => {
-      state.loading = true;
-    },
-    SignOutUserSuccess: (state) => {
-      state.currentUser = null;
-      state.loading = false;
-      state.error = null;
-    },
-    SignOutUserFailure: (state, action) => {
-      state.error = action.payload;
-      state.loading = false;
     },
   },
 });
@@ -69,15 +54,16 @@ export const {
   signInStart,
   signInSuccess,
   signInFailure,
-  updateUserFailure,
-  updateUserSuccess,
   updateUserStart,
-  deleteUserFailure,
-  deleteUserSuccess,
+  updateUserSuccess,
+  updateUserFailure,
   deleteUserStart,
-  SignOutUserStart,
-  SignOutUserSuccess,
-  SignOutUserFailure,
+  deleteUserSuccess,
+  deleteUserFailure,
+  signOutUserStart,
+  signOutUserSuccess,
+  signOutUserFailure,
+  clearError,
 } = userSlice.actions;
 
 export default userSlice.reducer;
