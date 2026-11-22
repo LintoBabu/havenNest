@@ -1,7 +1,6 @@
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, Heart, House, Inbox, LogOut, Moon, Plus, Sun, UserRound } from "lucide-react";
-import { toast } from "sonner";
 import { useSignOut } from "@/features/auth/auth.api";
 import type { User } from "@/types/api";
 import { useResolvedTheme, useTheme, type Theme } from "@/hooks/useTheme";
@@ -19,7 +18,6 @@ const THEMES: { value: Theme; label: string; icon: typeof Sun }[] = [
 
 /** Avatar button that opens a menu with account links, theme choice and sign out. */
 export function AccountMenu({ user }: { user: User }) {
-  const navigate = useNavigate();
   const signOut = useSignOut();
   const theme = useResolvedTheme();
   const setTheme = useTheme((state) => state.setTheme);
@@ -86,14 +84,8 @@ export function AccountMenu({ user }: { user: User }) {
           <Menu.Separator className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
           <Menu.Item
             className={cn(itemClass, "text-red-600 data-[highlighted]:bg-red-50 data-[highlighted]:text-red-700 dark:text-red-400 dark:data-[highlighted]:bg-red-950/50")}
-            onSelect={() =>
-              signOut.mutate(undefined, {
-                onSettled: () => {
-                  toast.success("Signed out");
-                  navigate("/");
-                },
-              })
-            }
+            disabled={signOut.isPending}
+            onSelect={() => signOut.mutate()}
           >
             <LogOut className="size-4" /> Sign out
           </Menu.Item>

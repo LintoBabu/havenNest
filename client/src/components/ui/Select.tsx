@@ -1,8 +1,8 @@
 import * as RadixSelect from "@radix-ui/react-select";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type SelectOption<T extends string> = { value: T; label: string };
+export type SelectOption<T extends string> = { value: T; label: string; icon?: LucideIcon };
 
 type SelectProps<T extends string> = {
   value: T;
@@ -45,10 +45,10 @@ export function Select<T extends string>({ value, onChange, options, label, clas
           )}
         >
           <RadixSelect.Viewport>
-            {options.map((option) => (
+            {options.map(({ value, label, icon: Icon }) => (
               <RadixSelect.Item
-                key={option.value}
-                value={option.value}
+                key={value}
+                value={value}
                 className={cn(
                   "relative flex cursor-pointer items-center rounded-lg py-2 pr-3 pl-8 text-sm outline-none select-none",
                   "text-zinc-700 data-[highlighted]:bg-surface-muted data-[highlighted]:text-zinc-900 dark:text-zinc-300 dark:data-[highlighted]:bg-zinc-800 dark:data-[highlighted]:text-white",
@@ -58,7 +58,14 @@ export function Select<T extends string>({ value, onChange, options, label, clas
                 <RadixSelect.ItemIndicator className="absolute left-2.5">
                   <Check className="size-4 text-brand-600 dark:text-brand-400" />
                 </RadixSelect.ItemIndicator>
-                <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+                <RadixSelect.ItemText>
+                  {Icon ? (
+                    <span className="inline-flex items-center gap-2">
+                      <Icon aria-hidden className="size-4 shrink-0 text-brand-700 dark:text-brand-400" />
+                      {label}
+                    </span>
+                  ) : label}
+                </RadixSelect.ItemText>
               </RadixSelect.Item>
             ))}
           </RadixSelect.Viewport>

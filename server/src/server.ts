@@ -6,7 +6,7 @@ import { UserModel } from "./features/users/user.model.js";
 async function main() {
   const env = getEnv();
 
-  await mongoose.connect(env.MONGO_URI);
+  await mongoose.connect(env.MONGO_URI, { dbName: env.MONGO_DB_NAME });
   await UserModel.init();
   console.log("Connected to MongoDB");
 

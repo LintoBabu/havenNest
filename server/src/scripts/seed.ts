@@ -13,7 +13,8 @@ import { DETAILS, ENQUIRIES, LISTINGS, OWNERS, photosFor, SAVED_BY_DEMO } from "
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function seed() {
-  await mongoose.connect(getEnv().MONGO_URI);
+  const env = getEnv();
+  await mongoose.connect(env.MONGO_URI, { dbName: env.MONGO_DB_NAME });
 
   const owners = await Promise.all(
     OWNERS.map(async (o) => {

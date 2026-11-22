@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration, useMatches, useNavigation } from "react-router";
+import { GuestSignInPrompt } from "@/features/auth/components/GuestSignInPrompt";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 
@@ -14,7 +15,8 @@ export function RootLayout() {
       <main className={isAuthPage ? "flex flex-1 flex-col" : "flex-1"}>
         <Outlet />
       </main>
-      <Footer className={isAuthPage ? "mt-0" : undefined} />
+      <Footer accountPage={isAuthPage} />
+      <GuestSignInPrompt />
       <ScrollRestoration />
     </div>
   );

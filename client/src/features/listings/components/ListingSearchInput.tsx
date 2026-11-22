@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Search } from "lucide-react";
+import { useCurrentUser } from "@/features/auth/auth.store";
 import { cn } from "@/lib/utils";
 import type { ListingSearchParams } from "@/types/api";
 import { searchListings } from "../listing-search";
@@ -11,12 +12,15 @@ type Props = {
   onChange: (value: string) => void;
   label: string;
   placeholder: string;
+  allowGuestSuggestions?: boolean;
   filters?: Partial<ListingSearchParams>;
   className?: string;
   inputClassName?: string;
 };
 
-export function ListingSearchInput({ value, onChange, label, placeholder, filters, className, inputClassName }: Props) {
+export function ListingSearchInput({ value, onChange, label, placeholder, allowGuestSuggestions = false, filters, className, inputClassName }: Props) {
+  const user = useCurrentUser();
+  const canSuggest = Boolean(user) || allowGuestSuggestions;
   const navigate = useNavigate();
   const listId = useId();
   const [focused, setFocused] = useState(false);
@@ -24,7 +28,7 @@ export function ListingSearchInput({ value, onChange, label, placeholder, filter
   const [activeId, setActiveId] = useState<string>();
   const term = value.trim();
   const [debounced, setDebounced] = useState("");
-  const open = focused && !dismissed && term.length >= 2 && term.length <= 100;
+  const open = canSuggest && focused && !dismissed && term.length >= 2 && term.length <= 100;
 
   useEffect(() => {
     if (!open) return;
@@ -57,10 +61,10 @@ export function ListingSearchInput({ value, onChange, label, placeholder, filter
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-500" />
       <input
         type="text"
-        role="combobox"
+        role={canSuggest ? "combobox" : undefined}
         aria-label={label}
-        aria-autocomplete="list"
-        aria-expanded={open}
+        aria-autocomplete={canSuggest ? "list" : undefined}
+        aria-expanded={canSuggest ? open : undefined}
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open ? activeOption : undefined}
         autoComplete="off"

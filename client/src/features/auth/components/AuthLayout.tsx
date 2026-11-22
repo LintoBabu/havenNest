@@ -41,7 +41,7 @@ export function AuthLayout({ title, subtitle, children, allowSignedIn = false, v
     <div className="auth-stage relative isolate grid flex-1 lg:min-h-[calc(100dvh-2rem)] lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)]">
       <div className="relative z-10 flex flex-col px-5 sm:px-8">
         <header className="mx-auto flex w-full max-w-sm items-center justify-between gap-4 py-5">
-          <Logo />
+          <Logo linked={false} />
           <ThemeToggle />
         </header>
         <div className="flex flex-1 items-center justify-center pt-5 pb-10">

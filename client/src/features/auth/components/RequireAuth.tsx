@@ -1,12 +1,12 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useCurrentUser } from "../auth.store";
 
-/** Route guard: sends signed-out visitors to sign-in, then back to where they were going. */
+/** Direct guest links open the sign-in prompt on Home. */
 export function RequireAuth() {
   const user = useCurrentUser();
   const location = useLocation();
   if (!user) {
-    return <Navigate to="/sign-in" replace state={{ from: location.pathname + location.search + location.hash }} />;
+    return <Navigate to="/" replace state={{ signInFor: location.pathname + location.search + location.hash }} />;
   }
   return <Outlet />;
 }

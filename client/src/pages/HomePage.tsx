@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, BadgeCheck, Camera, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BadgeCheck, Camera, House, KeyRound, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { BrowseByCity } from "@/features/listings/components/BrowseByCity";
@@ -47,13 +47,14 @@ function HeroSearch() {
         value={type}
         onChange={setType}
         options={[
-          { value: "all", label: "Rent or buy" },
-          { value: "rent", label: "Rent" },
-          { value: "sale", label: "Buy" },
+          { value: "all", label: "Rent or buy", icon: Search },
+          { value: "rent", label: "Rent", icon: KeyRound },
+          { value: "sale", label: "Buy", icon: House },
         ]}
         className="h-12 w-full gap-1.5 sm:w-auto"
       />
       <ListingSearchInput
+        allowGuestSuggestions
         value={q}
         onChange={setQ}
         filters={{ type }}

@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { RootLayout } from "@/components/layout/RootLayout";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
+import { useAuthStore } from "@/features/auth/auth.store";
 import { listingSearchOptions, readListingSearchParams } from "@/features/listings/listing-search";
 import { queryClient } from "@/lib/query-client";
 import { RouteError } from "@/pages/RouteError";
@@ -16,19 +17,6 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, lazy: page(() => import("@/pages/HomePage")) },
-      { path: "about", lazy: page(() => import("@/pages/AboutPage")) },
-      {
-        path: "search",
-        lazy: page(() => import("@/features/listings/pages/SearchPage")),
-        loader: ({ request }) => {
-          // Start the request alongside the route bundle without holding up the page shell.
-          const filters = readListingSearchParams(new URL(request.url).searchParams);
-          void queryClient.prefetchInfiniteQuery(listingSearchOptions(filters));
-          return null;
-        },
-        // After entry, the mounted query handles filter changes and keeps previous results visible.
-        shouldRevalidate: () => false,
-      },
       {
         id: "account-access",
         children: [
@@ -38,17 +26,31 @@ export const router = createBrowserRouter([
           { path: "reset-password", lazy: page(() => import("@/features/auth/pages/ResetPasswordPage")) },
         ],
       },
-      { path: "listings/:id", lazy: page(() => import("@/features/listings/pages/ListingDetailsPage")) },
       {
         element: <RequireAuth />,
         children: [
+          { path: "about", lazy: page(() => import("@/pages/AboutPage")) },
+          {
+            path: "search",
+            lazy: page(() => import("@/features/listings/pages/SearchPage")),
+            loader: ({ request }) => {
+              if (!useAuthStore.getState().user) return null;
+              // Start the request alongside the route bundle without holding up the page shell.
+              const filters = readListingSearchParams(new URL(request.url).searchParams);
+              void queryClient.prefetchInfiniteQuery(listingSearchOptions(filters));
+              return null;
+            },
+            // After entry, the mounted query handles filter changes and keeps previous results visible.
+            shouldRevalidate: () => false,
+          },
+          { path: "listings/:id", lazy: page(() => import("@/features/listings/pages/ListingDetailsPage")) },
           { path: "listings/new", lazy: page(() => import("@/features/listings/pages/CreateListingPage")) },
           { path: "listings/:id/edit", lazy: page(() => import("@/features/listings/pages/EditListingPage")) },
           { path: "profile", lazy: page(() => import("@/features/profile/pages/ProfilePage")) },
           { path: "members/:id", lazy: page(() => import("@/features/profile/pages/MemberProfilePage")) },
+          { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
         ],
       },
-      { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },
     ],
   },
 ]);

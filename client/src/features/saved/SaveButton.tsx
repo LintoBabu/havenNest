@@ -27,8 +27,7 @@ export function SaveButton({ listingId, variant = "overlay", className }: SaveBu
     e.preventDefault();
     e.stopPropagation();
     if (!user) {
-      toast("Sign in to save homes", { description: "Your saved homes appear in your profile." });
-      navigate("/sign-in", { state: { from: location.pathname + location.search } });
+      navigate("/", { state: { signInFor: location.pathname + location.search + location.hash }, preventScrollReset: true });
       return;
     }
     toggle.mutate(

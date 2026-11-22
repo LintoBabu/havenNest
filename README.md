@@ -1,7 +1,7 @@
 # 🏡 HavenNest: Real Estate Marketplace
 
 A full-stack property marketplace where people rent or buy homes directly from their owners.
-Owners list a home with photos in minutes, and anyone can search, filter and get in touch.
+Owners list a home with photos in minutes. Guests can preview HavenNest on Home, and signed-in members can search, filter and get in touch.
 
 [![CI](https://github.com/LintoBabu/havenNest/actions/workflows/ci.yml/badge.svg)](https://github.com/LintoBabu/havenNest/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
@@ -20,6 +20,7 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 ## ✨ Features
 
 - **Home page:** hero search, special offers, **browse by city** tiles with live counts, latest rentals and sales.
+- **Guest access.** Explore previews and search suggestions on Home. Opening search results, a listing, or another member page prompts you to sign in or create an account, then continues to your destination.
 - **Browse and search.** Search by title, description or address, with suggestions as you type. Filter by rent or sale, property type, family-friendly rentals, offers, parking or furnishing. Sort by date or price and load more results. The URL preserves filters for sharing.
 - **Listing cards and details.** Cards show property type, built-up area and a deposit or possession summary. Detail pages include the full rent or sale terms, a photo gallery, saving and sharing, owner enquiries, similar homes, and an EMI calculator for sales.
 - **Owner tools.** Create and edit apartments, houses, villas or studios with a built-up area in sq ft. Rental listings have fields for the deposit, monthly maintenance, availability and preferred tenants. Sale listings have fields for price negotiation, possession and property age. Owners can upload photos by drag and drop, choose a cover, and delete listings with confirmation.
@@ -138,6 +139,12 @@ Usernames and emails must be unique regardless of letter case. When upgrading an
 - **Image uploads:** add your [Cloudinary](https://cloudinary.com) keys to `server/.env`. Without them, uploads return a clear "not configured" message.
 - **Google sign-in.** Set `VITE_FIREBASE_API_KEY` in `client/.env` and `FIREBASE_PROJECT_ID` in `server/.env` for the same Firebase project. The client hides the button when its API key is absent.
 - **Password reset email.** Set `RESEND_API_KEY` and `PASSWORD_RESET_FROM` in `server/.env` using a verified sender with [Resend](https://resend.com). Set `CLIENT_URL` to the app's HTTPS URL in production. Reset links expire after 30 minutes. If you forget your email, you can sign in with your username. A password reset still needs access to the account's email inbox.
+
+## Demo backend on Vercel
+
+Link a Vercel project rooted at `server`. The Express entry point is `server/index.ts`. Configure a dedicated demo MongoDB database with `MONGO_URI` or the Atlas integration's `MONGODB_URI`, a fresh sensitive `JWT_SECRET`, and `NODE_ENV=production`. Set `MONGO_DB_NAME` when the MongoDB URI does not name the intended database. Once the frontend has a public HTTPS URL, set `CLIENT_URL` to that origin.
+
+Run `pnpm seed` against the dedicated demo database to populate the sample listings and accounts. The seed replaces demo listings and enquiries, so keep it separate from real data. To make the browser app work on Vercel, configure the frontend to forward `/api/*` to the deployed backend and fall back to `index.html` for client-side routes.
 
 ## 🧪 Scripts
 

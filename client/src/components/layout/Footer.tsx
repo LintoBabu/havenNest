@@ -1,10 +1,8 @@
 import { Link } from "react-router";
-import { Code2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 
 const GITHUB_PROFILE = "https://github.com/LintoBabu";
-const SOURCE_CODE = "https://github.com/LintoBabu/havenNest";
 
 /** GitHub mark (brand icons aren't part of lucide). */
 const GitHubIcon = ({ className }: { className?: string }) => (
@@ -33,16 +31,23 @@ const COLUMNS = [
   { title: "Company", links: [{ to: "/about", label: "About HavenNest" }] },
 ];
 
-export function Footer({ className }: { className?: string }) {
+export function Footer({ accountPage = false }: { accountPage?: boolean }) {
   return (
-    <footer className={cn("mt-24 border-t border-stroke/65 bg-surface-muted dark:border-zinc-800 dark:bg-zinc-950", className)}>
-      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="lg:col-span-2">
-          <Logo />
-          <p className="mt-4 max-w-xs text-sm text-zinc-500">
-            Find a place you&apos;ll love to live, or list your own home in minutes.
+    <footer className={cn("border-t border-stroke/65 bg-surface-muted dark:border-zinc-800 dark:bg-zinc-950", !accountPage && "mt-24")}>
+      <div className={cn(
+        "container-page grid sm:grid-cols-2",
+        accountPage ? "gap-5 py-6 sm:items-center" : "gap-10 py-12 lg:grid-cols-5",
+      )}>
+        <div className={cn(!accountPage && "lg:col-span-2")}>
+          <Logo linked={!accountPage} />
+          <p className={cn("text-sm", accountPage
+            ? "mt-2 max-w-sm text-zinc-600 dark:text-zinc-400"
+            : "mt-4 max-w-xs text-zinc-500")}>
+            {accountPage
+              ? "HavenNest connects people looking to rent or buy a home with property owners across India."
+              : "Find a place you'll love to live, or list your own home in minutes."}
           </p>
-          <nav aria-label="Author links" className="mt-5 flex gap-2">
+          <div className={accountPage ? "mt-3" : "mt-5"}>
             <a
               href={GITHUB_PROFILE}
               target="_blank"
@@ -51,17 +56,13 @@ export function Footer({ className }: { className?: string }) {
             >
               <GitHubIcon className="size-4" /> LintoBabu
             </a>
-            <a
-              href={SOURCE_CODE}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-stroke transition hover:bg-surface dark:ring-zinc-800 dark:hover:bg-zinc-900"
-            >
-              <Code2 className="size-4" /> View source
-            </a>
-          </nav>
+          </div>
         </div>
-        {COLUMNS.map((col) => (
+        {accountPage ? (
+          <p className="max-w-xs text-sm leading-relaxed text-zinc-600 sm:justify-self-end sm:text-right dark:text-zinc-400">
+            Sign in to view listing details, save homes, and contact owners.
+          </p>
+        ) : COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
             <h3 className="text-sm font-semibold">{col.title}</h3>
             <ul className="mt-3 space-y-2">
@@ -76,7 +77,10 @@ export function Footer({ className }: { className?: string }) {
           </nav>
         ))}
       </div>
-      <div className="container-page flex flex-col gap-2 border-t border-stroke/65 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
+      <div className={cn(
+        "container-page flex flex-col gap-2 border-t border-stroke/65 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800",
+        accountPage ? "py-4" : "py-6",
+      )}>
         <span>© {new Date().getFullYear()} HavenNest · A portfolio project</span>
         <span>
           Designed &amp; built by{" "}

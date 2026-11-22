@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiRequest } from "@/lib/api-client";
 import type { User } from "@/types/api";
 import { useAuthStore } from "./auth.store";
@@ -33,9 +34,11 @@ export function useSignOut() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: authApi.signOut,
-    onSettled: () => {
+    onSuccess: () => {
       clearUser();
       queryClient.clear();
+      window.location.replace("/sign-in");
     },
+    onError: () => toast.error("Could not sign out. Try again."),
   });
 }
