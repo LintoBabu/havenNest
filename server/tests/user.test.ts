@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { api, createListing, signedInUser } from "./helpers.js";
+
+describe("PATCH /api/users/:id", () => {
+  it("updates the username and never returns the password", async () => {
+    const { agent, user } = await signedInUser();
+    const res = await agent.patch(`/api/users/${user._id}`).send({ username: "newname" });
+    expect(res.status).toBe(200);
+    expect(res.body.username).toBe("newname");
+    expect(res.body.password).toBeUndefined();
+  });
+
+  it("keeps the old password unless a new one is sent", async () => {
+    const { agent, user, credentials } = await signedInUser();
+    await agent.patch(`/api/users/${user._id}`).send({ username: "renamed" }).expect(200);
+    await api().post("/api/auth/sign-in").send({ email: credentials.email, password: credentials.password }).expect(200);
+
+    await agent.patch(`/api/users/${user._id}`).send({ password: "brandnew1" }).expect(200);
+    await api().post("/api/auth/sign-in").send({ email: credentials.email, password: "brandnew1" }).expect(200);
+    await api().post("/api/auth/sign-in").send({ email: credentials.email, password: credentials.password }).expect(401);
+  });
+
+  it("rejects an empty update", async () => {
+    const { agent, user } = await signedInUser();
+    await agent.patch(`/api/users/${user._id}`).send({}).expect(400);
+  });
+
+  it("forbids updating another account", async () => {
+    const { agent } = await signedInUser();
+    const other = await signedInUser();
+    await agent.patch(`/api/users/${other.user._id}`).send({ username: "hacked" }).expect(403);
+  });
+
+  it("returns 409 when the new email is taken", async () => {
+    const { agent, user } = await signedInUser();
+    const other = await signedInUser();
+    await agent.patch(`/api/users/${user._id}`).send({ email: other.user.email }).expect(409);
+  });
+});
+
+describe("DELETE /api/users/:id", () => {
+  it("deletes the account and all of its listings, and signs out", async () => {
+    const { agent, user } = await signedInUser();
+    const listing = await createListing(agent);
+    await agent.delete(`/api/users/${user._id}`).expect(200);
+    await api().get(`/api/listings/${listing._id}`).expect(404);
+    await agent.get("/api/auth/me").expect(401);
+  });
+
+  it("forbids deleting another account", async () => {
+    const { agent } = await signedInUser();
+    const other = await signedInUser();
+    await agent.delete(`/api/users/${other.user._id}`).expect(403);
+  });
+});
+
+describe("user listings and contact info", () => {
+  it("lists only my own listings", async () => {
+    const me = await signedInUser();
+    const other = await signedInUser();
+    await createListing(me.agent);
+    await createListing(other.agent);
+    const res = await me.agent.get(`/api/users/${me.user._id}/listings`);
+    expect(res.body).toHaveLength(1);
+    await me.agent.get(`/api/users/${other.user._id}/listings`).expect(403);
+  });
+
+  it("shows a landlord's contact info to signed-in users only", async () => {
+    const me = await signedInUser();
+    const landlord = await signedInUser();
+    const res = await me.agent.get(`/api/users/${landlord.user._id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.email).toBe(landlord.user.email);
+    expect(res.body.password).toBeUndefined();
+    await api().get(`/api/users/${landlord.user._id}`).expect(401);
+  });
+});
+
+describe("misc", () => {
+  it("has a health check", async () => {
+    await api().get("/api/health").expect(200, { status: "ok" });
+  });
+
+  it("returns JSON 404 for unknown API routes", async () => {
+    const res = await api().get("/api/nope");
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+  });
+});
