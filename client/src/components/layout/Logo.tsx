@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="HavenNest home">
+    <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight select-none" aria-label="HavenNest home">
       <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm">
         <House className="size-5" strokeWidth={2.25} />
       </span>

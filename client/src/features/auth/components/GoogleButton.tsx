@@ -39,7 +39,7 @@ export function GoogleButton({ onSuccess, onError }: GoogleButtonProps) {
 
   return (
     <>
-      <div className="flex items-center gap-3 text-xs text-zinc-400">
+      <div className="flex items-center gap-3 text-xs text-zinc-400 select-none">
         <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" /> or <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
       </div>
       <Button variant="secondary" size="lg" onClick={handleClick} loading={googleSignIn.isPending}>

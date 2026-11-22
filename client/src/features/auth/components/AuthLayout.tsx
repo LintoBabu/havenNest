@@ -29,7 +29,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
         </div>
       </div>
 
-      <div className="relative hidden overflow-hidden lg:m-4 lg:block lg:rounded-[2rem]">
+      <div className="relative hidden overflow-hidden select-none lg:m-4 lg:block lg:rounded-[2rem]">
         <img {...responsiveImage(HERO, "55vw", 2000)} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/40 to-zinc-950/10" />
 

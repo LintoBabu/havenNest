@@ -41,7 +41,7 @@ export function Footer() {
           <p className="mt-4 max-w-xs text-sm text-zinc-500">
             Find a place you&apos;ll love to live, or list your own home in minutes.
           </p>
-          <div className="mt-5 flex gap-2">
+          <nav aria-label="Author links" className="mt-5 flex gap-2">
             <a
               href={GITHUB_PROFILE}
               target="_blank"
@@ -58,10 +58,10 @@ export function Footer() {
             >
               <Code2 className="size-4" /> View source
             </a>
-          </div>
+          </nav>
         </div>
         {COLUMNS.map((col) => (
-          <div key={col.title}>
+          <nav key={col.title} aria-label={col.title}>
             <h3 className="text-sm font-semibold">{col.title}</h3>
             <ul className="mt-3 space-y-2">
               {col.links.map((link) => (
@@ -72,7 +72,7 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
         ))}
       </div>
       <div className="container-page flex flex-col gap-2 border-t border-zinc-200 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">

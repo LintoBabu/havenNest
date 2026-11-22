@@ -60,7 +60,7 @@ export default function SignInPage() {
         <Sparkles className="size-4" /> Try the demo account
       </Button>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-zinc-400">
+      <div className="my-6 flex items-center gap-3 text-xs text-zinc-400 select-none">
         <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" /> or sign in with email
         <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
       </div>
