@@ -3,7 +3,7 @@
 A full-stack property marketplace where people rent or buy homes directly from their owners.
 Owners list a home with photos in minutes, and anyone can search, filter and get in touch.
 
-[![CI](https://github.com/LintoBabu/real-estate-mern/actions/workflows/ci.yml/badge.svg)](https://github.com/LintoBabu/real-estate-mern/actions/workflows/ci.yml)
+[![CI](https://github.com/LintoBabu/havennest/actions/workflows/ci.yml/badge.svg)](https://github.com/LintoBabu/havennest/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
@@ -88,8 +88,8 @@ All responses are JSON. Errors always look like `{ "success": false, "statusCode
 **Requirements:** Node.js 22+ and Docker (or any MongoDB).
 
 ```bash
-git clone https://github.com/LintoBabu/real-estate-mern.git
-cd real-estate-mern
+git clone https://github.com/LintoBabu/havennest.git
+cd havennest
 npm install
 
 cp server/.env.example server/.env   # defaults work as-is for local development
