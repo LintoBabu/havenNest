@@ -9,6 +9,9 @@ export default defineConfig({
       NODE_ENV: "test",
       JWT_SECRET: "test-secret-at-least-16-chars",
       MONGO_URI: "set-in-setup",
+      FIREBASE_PROJECT_ID: "haven-test",
+      RESEND_API_KEY: "test-mail-key",
+      PASSWORD_RESET_FROM: "HavenNest Test <reset@example.com>",
     },
     // The database is shared, so test files run one after another
     fileParallelism: false,

@@ -10,9 +10,10 @@ import { ListingCard, ListingCardSkeleton, ListingGrid } from "@/features/listin
 import { useDeleteListing } from "@/features/listings/listings.api";
 import { cn } from "@/lib/utils";
 import type { Listing } from "@/types/api";
+import { listingFilters, listingFilterTarget, type ListingFilter } from "../listing-filters";
 
 /** The owner's listings with edit/delete actions under each card. */
-export function MyListings({ listings, error }: { listings?: Listing[]; error?: Error | null }) {
+export function MyListings({ listings, error, filter }: { listings?: Listing[]; error?: Error | null; filter: ListingFilter }) {
   const deleteListing = useDeleteListing();
   const [toDelete, setToDelete] = useState<Listing | null>(null);
 
@@ -24,6 +25,22 @@ export function MyListings({ listings, error }: { listings?: Listing[]; error?: 
           <ListingCardSkeleton key={i} />
         ))}
       </ListingGrid>
+    );
+  }
+  const { heading, matches } = listingFilters[filter];
+  const visible = listings.filter(matches);
+  const clearFilter = (
+    <Link to={listingFilterTarget("all")} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+      Show all listings
+    </Link>
+  );
+  if (filter !== "all" && visible.length === 0) {
+    return (
+      <EmptyState
+        icon={<House className="size-6" />}
+        title="No listings match this filter"
+        action={clearFilter}
+      />
     );
   }
   if (listings.length === 0) {
@@ -43,8 +60,14 @@ export function MyListings({ listings, error }: { listings?: Listing[]; error?: 
 
   return (
     <>
+      {filter !== "all" && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">{heading}</h2>
+          {clearFilter}
+        </div>
+      )}
       <ListingGrid>
-        {listings.map((listing) => (
+        {visible.map((listing) => (
           <div key={listing._id} className="flex flex-col gap-2">
             <ListingCard listing={listing} />
             <div className="flex gap-2">

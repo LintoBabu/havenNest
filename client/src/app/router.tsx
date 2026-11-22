@@ -29,8 +29,15 @@ export const router = createBrowserRouter([
         // After entry, the mounted query handles filter changes and keeps previous results visible.
         shouldRevalidate: () => false,
       },
-      { path: "sign-in", lazy: page(() => import("@/features/auth/pages/SignInPage")) },
-      { path: "sign-up", lazy: page(() => import("@/features/auth/pages/SignUpPage")) },
+      {
+        id: "account-access",
+        children: [
+          { path: "sign-in", lazy: page(() => import("@/features/auth/pages/SignInPage")) },
+          { path: "sign-up", lazy: page(() => import("@/features/auth/pages/SignUpPage")) },
+          { path: "forgot-password", lazy: page(() => import("@/features/auth/pages/ForgotPasswordPage")) },
+          { path: "reset-password", lazy: page(() => import("@/features/auth/pages/ResetPasswordPage")) },
+        ],
+      },
       { path: "listings/:id", lazy: page(() => import("@/features/listings/pages/ListingDetailsPage")) },
       {
         element: <RequireAuth />,
@@ -38,6 +45,7 @@ export const router = createBrowserRouter([
           { path: "listings/new", lazy: page(() => import("@/features/listings/pages/CreateListingPage")) },
           { path: "listings/:id/edit", lazy: page(() => import("@/features/listings/pages/EditListingPage")) },
           { path: "profile", lazy: page(() => import("@/features/profile/pages/ProfilePage")) },
+          { path: "members/:id", lazy: page(() => import("@/features/profile/pages/MemberProfilePage")) },
         ],
       },
       { path: "*", lazy: page(() => import("@/pages/NotFoundPage")) },

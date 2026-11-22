@@ -23,6 +23,7 @@ const schema = z.object({
 /** In-app enquiry to the owner; they see it in their profile's Enquiries tab. */
 export function ContactOwner({ listing }: { listing: Listing }) {
   const { data: owner, isPending: ownerLoading } = useListingOwner(listing.owner, true);
+  const ownerName = owner?.displayName || owner?.username;
   const sendEnquiry = useSendEnquiry(listing._id);
   const [sent, setSent] = useState(false);
   const { register, handleSubmit, formState } = useForm({
@@ -39,7 +40,7 @@ export function ContactOwner({ listing }: { listing: Listing }) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl bg-brand-50 p-6 text-center dark:bg-brand-950/40">
         <CheckCircle2 className="size-10 text-brand-600 dark:text-brand-400" />
-        <p className="font-semibold">Enquiry sent to {owner?.username ?? "the owner"}</p>
+        <p className="font-semibold">Enquiry sent to {ownerName || "the owner"}</p>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">You can follow it in your profile under Enquiries.</p>
         <Link to="/profile#enquiries" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-400">
           View my enquiries
@@ -63,13 +64,13 @@ export function ContactOwner({ listing }: { listing: Listing }) {
       })}
     >
       {owner && (
-        <div className="flex items-center gap-3">
+        <Link to={`/members/${owner._id}`} className="flex items-center gap-3 rounded-lg hover:text-brand-700 dark:hover:text-brand-300">
           <img src={owner.avatar} alt="" referrerPolicy="no-referrer" className="size-10 rounded-full bg-zinc-100 object-cover" />
           <div className="min-w-0">
             <p className="text-xs text-zinc-500">Listed by</p>
-            <p className="truncate font-medium">{owner.username}</p>
+            <p className="truncate font-medium">{ownerName}</p>
           </div>
-        </div>
+        </Link>
       )}
       <Field label="Message" error={formState.errors.message?.message}>
         {(a) => <Textarea {...a} className="min-h-28" {...register("message")} />}
@@ -85,7 +86,7 @@ export function ContactOwner({ listing }: { listing: Listing }) {
           href={`mailto:${owner.email}?subject=${encodeURIComponent(`HavenNest: ${listing.title}`)}`}
           className="flex items-center justify-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
         >
-          <Mail className="size-3.5" /> or email {owner.username} directly
+          <Mail className="size-3.5" /> or email {ownerName} directly
         </a>
       )}
     </form>

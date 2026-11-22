@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 const variants = {
   primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-900/10",
   secondary:
-    "bg-white text-zinc-900 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800",
-  ghost: "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/70",
+    "bg-surface text-zinc-900 ring-1 ring-stroke hover:bg-surface-muted dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800",
+  ghost: "text-zinc-700 hover:bg-surface-muted dark:text-zinc-300 dark:hover:bg-zinc-800/70",
   danger: "bg-red-600 text-white hover:bg-red-700",
   "danger-ghost": "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50",
 } as const;

@@ -18,7 +18,7 @@ export function Stepper({ value, onChange, min, max, label, id }: StepperProps) 
   const safe = Number.isFinite(value) ? value : min;
   const set = (next: number) => onChange(Math.min(max, Math.max(min, next)));
   const buttonClass =
-    "grid size-9 place-items-center rounded-lg text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-zinc-800";
+    "grid size-9 place-items-center rounded-lg text-zinc-700 transition hover:bg-surface-muted disabled:opacity-40 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-zinc-800";
 
   return (
     <div
@@ -36,7 +36,7 @@ export function Stepper({ value, onChange, min, max, label, id }: StepperProps) 
           set(safe + step);
         }
       }}
-      className="inline-flex w-fit items-center gap-1 rounded-xl bg-white p-1 ring-1 ring-zinc-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-zinc-900 dark:ring-zinc-800"
+      className="inline-flex w-fit items-center gap-1 rounded-xl bg-surface p-1 ring-1 ring-stroke outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <button type="button" tabIndex={-1} className={buttonClass} onClick={() => set(safe - 1)} disabled={safe <= min} aria-label={`Fewer ${label.toLowerCase()}`}>
         <Minus className="size-4" />

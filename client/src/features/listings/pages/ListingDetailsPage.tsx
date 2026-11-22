@@ -61,7 +61,7 @@ function OwnerActions({ listing }: { listing: Listing }) {
           deleteListing.mutate(listing._id, {
             onSuccess: () => {
               toast.success("Listing deleted");
-              navigate("/profile");
+              navigate("/profile#listings");
             },
             onError: (err) => toast.error(err.message),
           })
@@ -95,7 +95,7 @@ function ListingTerms({ listing }: { listing: Listing }) {
   return (
     <section>
       <h2 className="text-xl font-semibold">{isRental ? "Rental details" : "Sale details"}</h2>
-      <dl className="mt-3 grid grid-cols-2 gap-4 rounded-2xl bg-white p-4 ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+      <dl className="mt-3 grid grid-cols-2 gap-4 rounded-2xl bg-surface p-4 ring-1 ring-stroke/65 dark:bg-zinc-900 dark:ring-zinc-800">
         {visibleTerms.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-sm text-zinc-500">{label}</dt>
@@ -193,7 +193,7 @@ export default function ListingDetailsPage() {
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {facts.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex flex-col gap-2 rounded-2xl bg-white p-4 ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+              <li key={label} className="flex flex-col gap-2 rounded-2xl bg-surface p-4 ring-1 ring-stroke/65 dark:bg-zinc-900 dark:ring-zinc-800">
                 <Icon className="size-5 text-brand-600 dark:text-brand-400" />
                 <span className="text-sm font-medium">{label}</span>
               </li>
@@ -221,7 +221,7 @@ export default function ListingDetailsPage() {
       <SimilarListings listing={listing} />
 
       {/* Phones: price and the main action stay reachable while scrolling */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur-xl lg:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-stroke/70 bg-surface/95 px-4 py-3 backdrop-blur-xl lg:hidden dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="flex items-center justify-between gap-3">
           <ListingPrice listing={listing} short className="text-lg" />
           {!isOwner && (

@@ -14,7 +14,7 @@ type ErrorLike = Error & {
 };
 
 /** Maps any thrown error to a status code and a message that is safe to show to users. */
-function describe(err: ErrorLike): { statusCode: number; message: string } {
+function describe(err: ErrorLike): { statusCode: number; message: string; field?: string } {
   if (err instanceof HttpError) return { statusCode: err.statusCode, message: err.message };
   if (err instanceof ZodError) {
     return { statusCode: 400, message: err.issues.map((i) => i.message).join(", ") };
@@ -24,8 +24,8 @@ function describe(err: ErrorLike): { statusCode: number; message: string } {
   }
   if (err instanceof mongoose.Error.CastError) return { statusCode: 404, message: "Resource not found" };
   if (err.code === 11000) {
-    const field = Object.keys(err.keyValue ?? {})[0] ?? "value";
-    return { statusCode: 409, message: `That ${field} is already in use` };
+    const field = Object.keys(err.keyValue ?? {})[0];
+    return { statusCode: 409, message: `That ${field ?? "value"} is already in use`, field };
   }
   if (err.type === "entity.parse.failed") return { statusCode: 400, message: "Invalid JSON body" };
   if (err.statusCode && err.statusCode < 500) return { statusCode: err.statusCode, message: err.message };
@@ -34,7 +34,7 @@ function describe(err: ErrorLike): { statusCode: number; message: string } {
 
 /** Always responds with `{ success: false, statusCode, message }`. */
 export const errorHandler: ErrorRequestHandler = (err: ErrorLike, _req, res, _next) => {
-  const { statusCode, message } = describe(err);
+  const { statusCode, message, field } = describe(err);
   if (statusCode === 500 && getEnv().NODE_ENV !== "test") console.error(err);
-  res.status(statusCode).json({ success: false, statusCode, message });
+  res.status(statusCode).json({ success: false, statusCode, message, field });
 };

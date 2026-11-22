@@ -20,14 +20,16 @@ Owners list a home with photos in minutes, and anyone can search, filter and get
 ## ✨ Features
 
 - **Home page:** hero search, special offers, **browse by city** tiles with live counts, latest rentals and sales.
-- **Browse and search.** Search by title, description or address. Filter by rent or sale, property type, family-friendly rentals, offers, parking or furnishing. Sort by date or price and load more results. The URL preserves filters for sharing.
+- **Browse and search.** Search by title, description or address, with suggestions as you type. Filter by rent or sale, property type, family-friendly rentals, offers, parking or furnishing. Sort by date or price and load more results. The URL preserves filters for sharing.
 - **Listing cards and details.** Cards show property type, built-up area and a deposit or possession summary. Detail pages include the full rent or sale terms, a photo gallery, saving and sharing, owner enquiries, similar homes, and an EMI calculator for sales.
 - **Owner tools.** Create and edit apartments, houses, villas or studios with a built-up area in sq ft. Rental listings have fields for the deposit, monthly maintenance, availability and preferred tenants. Sale listings have fields for price negotiation, possession and property age. Owners can upload photos by drag and drop, choose a cover, and delete listings with confirmation.
-- **Accounts.** Sign up with a live password-strength meter, sign in with a one-click demo account, or configure optional Google sign-in. The desktop sign-in and sign-up pages rotate property photos. Accounts start with an illustrated avatar and support photo uploads.
-- **Profile dashboard:** cover header, listing stats, and tabs for *My listings*, *Account* and *Security*. Changing your password requires your current one, and deleting your account also removes your listings.
+- **Accounts.** Sign up with a live password-strength meter, sign in with an email or username, or try the one-click demo account. Password recovery uses an expiring, single-use email link when mail delivery is configured. Google sign-in is optional. Accounts start with an illustrated avatar and support photo uploads.
+- **Profile dashboard.** Use *Edit details* to change your optional display name, unique username or email. Your display name appears on your profile and in enquiries, with your username used when a display name is missing. Changing your email or password requires your current password. Manage your photo and account deletion under *Account*. Listings, saved homes and enquiries have their own tabs.
+- **Member profiles.** Open a member from an enquiry or a listing to see their public profile details and listings. The profile view is available to signed-in users.
+- **Enquiries.** Send questions to listing owners, review received and sent messages, and delete your copy of an enquiry. The other participant keeps their copy until they delete it too.
 - **Made for India:** prices in rupees with Indian digit grouping (₹1,45,00,000), shown as lakh and crore on cards (₹45 L, ₹1.2 Cr).
 - **Polished UI:** responsive down to phone size, light/dark/system theme without a flash on load, accessible Radix dropdowns, account menu and dialogs, ₹ price inputs with live Indian formatting, steppers, skeleton loaders and toasts.
-- **Loading behavior.** Search requests the first page while the route code loads and keeps the current cards visible when filters change. Responsive photos use CDN resizing on supported hosts, and cards below the first result use native lazy loading. Sign-in and sign-up skip their slideshow downloads on smaller screens.
+- **Loading behavior.** Search requests the first page while the route code loads and keeps the current cards visible when filters change. Responsive photos use CDN resizing on supported hosts, and cards below the first result use native lazy loading. The account pages use one responsive photo on desktop and skip the download on smaller screens.
 - **Realistic demo data.** `pnpm seed` creates 24 homes across Kerala, Bengaluru and Chennai from four owners, with photos, rupee prices, built-up areas, and rental or sale terms.
 
 ## 🧱 Tech stack
@@ -73,8 +75,10 @@ All responses are JSON. Errors always look like `{ "success": false, "statusCode
 | Method | Endpoint | Auth | Description |
 |---|---|:---:|---|
 | `POST` | `/api/auth/sign-up` | | Create an account (signs you in) |
-| `POST` | `/api/auth/sign-in` | | Sign in with email and password |
-| `POST` | `/api/auth/google` | | Sign in with a Google profile |
+| `POST` | `/api/auth/sign-in` | | Sign in with an email or username and password |
+| `POST` | `/api/auth/forgot-password` | | Request a reset link with an email address or username |
+| `POST` | `/api/auth/reset-password` | | Set a new password with the emailed token and sign out existing sessions |
+| `POST` | `/api/auth/google` | | Sign in with a verified Firebase Google ID token |
 | `POST` | `/api/auth/sign-out` | | Clear the session cookie |
 | `GET` | `/api/auth/me` | ✅ | The signed-in user |
 | `GET` | `/api/listings` | | Search with `q`, `type`, `propertyType`, `tenants`, `offer`, `parking`, `furnished`, `sort`, `page` and `limit` |
@@ -83,6 +87,7 @@ All responses are JSON. Errors always look like `{ "success": false, "statusCode
 | `PATCH` | `/api/listings/:id` | ✅ owner | Update a listing |
 | `DELETE` | `/api/listings/:id` | ✅ owner | Delete a listing |
 | `GET` | `/api/users/:id` | ✅ | Public contact details of a user |
+| `GET` | `/api/users/:id/profile` | ✅ | Member name, username, photo, join date and listings |
 | `PATCH` | `/api/users/:id` | ✅ self | Update your profile |
 | `DELETE` | `/api/users/:id` | ✅ self | Delete your account and listings |
 | `GET` | `/api/users/:id/listings` | ✅ self | Your listings |
@@ -92,6 +97,7 @@ All responses are JSON. Errors always look like `{ "success": false, "statusCode
 | `POST` | `/api/enquiries/:listingId` | ✅ | Send an enquiry to the owner |
 | `GET` | `/api/enquiries/received` · `/sent` | ✅ | Your enquiry inbox and outbox |
 | `POST` | `/api/enquiries/:id/read` | ✅ recipient | Mark an enquiry as read |
+| `DELETE` | `/api/enquiries/:id` | ✅ participant | Delete your copy of an enquiry |
 | `POST` | `/api/uploads` | ✅ | Upload an image (`multipart`, field `image`, ≤ 2 MB) |
 
 ### Listing fields and filters
@@ -125,10 +131,13 @@ Demo login after seeding: **demo@havennest.dev / demo1234**
 
 Re-running `pnpm seed` replaces listings and enquiries associated with the demo owners. Use it with a development database.
 
+Usernames and emails must be unique regardless of letter case. When upgrading an existing database, resolve any usernames that differ only by case before starting the new API so MongoDB can build the unique index.
+
 ### Optional services
 
 - **Image uploads:** add your [Cloudinary](https://cloudinary.com) keys to `server/.env`. Without them, uploads return a clear "not configured" message.
-- **Google sign-in:** add `VITE_FIREBASE_API_KEY` to `client/.env`. Without it, the Google button is hidden.
+- **Google sign-in.** Set `VITE_FIREBASE_API_KEY` in `client/.env` and `FIREBASE_PROJECT_ID` in `server/.env` for the same Firebase project. The client hides the button when its API key is absent.
+- **Password reset email.** Set `RESEND_API_KEY` and `PASSWORD_RESET_FROM` in `server/.env` using a verified sender with [Resend](https://resend.com). Set `CLIENT_URL` to the app's HTTPS URL in production. Reset links expire after 30 minutes. If you forget your email, you can sign in with your username. A password reset still needs access to the account's email inbox.
 
 ## 🧪 Scripts
 

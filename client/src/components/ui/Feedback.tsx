@@ -29,7 +29,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-card)] bg-white ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800",
+        "rounded-[var(--radius-card)] bg-surface ring-1 ring-stroke/65 dark:bg-zinc-900 dark:ring-zinc-800",
         className,
       )}
       {...props}

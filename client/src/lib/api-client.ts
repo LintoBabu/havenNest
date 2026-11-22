@@ -3,6 +3,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly field?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -41,10 +42,10 @@ export async function apiRequest<T>(path: string, { method = "GET", body, formDa
     throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
   }
 
-  const data = (await res.json().catch(() => null)) as (T & { message?: string }) | null;
+  const data = (await res.json().catch(() => null)) as (T & { message?: string; field?: string }) | null;
   if (!res.ok) {
     if (res.status === 401 && !path.startsWith("/auth/sign-")) onUnauthorized();
-    throw new ApiError(data?.message ?? `Request failed (${res.status})`, res.status);
+    throw new ApiError(data?.message ?? `Request failed (${res.status})`, res.status, data?.field);
   }
   return data as T;
 }

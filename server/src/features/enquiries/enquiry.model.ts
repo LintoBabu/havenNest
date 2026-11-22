@@ -10,6 +10,8 @@ const enquirySchema = new Schema(
     /** Optional contact number the sender chose to share. */
     phone: { type: String, trim: true },
     readAt: { type: Date },
+    /** Participants who removed the enquiry from their own inbox or outbox. */
+    deletedBy: { type: [Schema.Types.ObjectId], default: [], select: false },
   },
   { timestamps: true },
 );

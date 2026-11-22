@@ -4,6 +4,7 @@ import type { Listing } from "@/types/api";
 import { useCurrentUser } from "../auth/auth.store";
 
 export const savedKeys = {
+  all: ["saved"] as const,
   ids: ["saved", "ids"] as const,
   list: ["saved", "list"] as const,
 };
@@ -39,6 +40,6 @@ export function useToggleSaved() {
       return { previous };
     },
     onError: (_err, _vars, context) => queryClient.setQueryData(savedKeys.ids, context?.previous),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["saved"] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: savedKeys.all }),
   });
 }

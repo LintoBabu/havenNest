@@ -1,21 +1,33 @@
 import { z } from "zod";
-import { emailSchema, passwordSchema, usernameSchema } from "../users/user.schemas.js";
+import { displayNameSchema, emailSchema, passwordSchema, usernameSchema } from "../users/user.schemas.js";
 
 export const SignUpSchema = z.object({
   username: usernameSchema,
+  displayName: displayNameSchema.optional(),
   email: emailSchema,
   password: passwordSchema,
 });
 
-export const SignInSchema = z.object({
-  email: emailSchema,
-  password: z.string({ error: "Password is required" }).min(1, "Password is required"),
+const identifierSchema = z.string().trim().max(254)
+  .pipe(z.union([emailSchema, usernameSchema], { error: "Enter a valid email or username" }));
+
+export const SignInSchema = z
+  .object({
+    identifier: identifierSchema.optional(),
+    email: emailSchema.optional(),
+    password: z.string({ error: "Password is required" }).min(1, "Password is required"),
+  })
+  .transform(({ identifier, email, password }) => ({ identifier: identifier ?? email ?? "", password }))
+  .refine((input) => input.identifier.length > 0, { message: "Enter your email or username", path: ["identifier"] });
+
+export const ForgotPasswordSchema = z.object({ identifier: identifierSchema });
+export const ResetPasswordSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/, "Invalid password reset link"),
+  password: passwordSchema,
 });
 
 export const GoogleSignInSchema = z.object({
-  email: emailSchema,
-  name: z.string().trim().max(100).optional(),
-  photo: z.url().optional(),
+  idToken: z.string().min(1).max(8192),
 });
 
 export type SignUpInput = z.infer<typeof SignUpSchema>;

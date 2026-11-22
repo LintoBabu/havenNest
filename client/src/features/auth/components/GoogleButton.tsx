@@ -23,11 +23,7 @@ export function GoogleButton({ onSuccess, onError }: GoogleButtonProps) {
       // Loaded on demand so the Firebase SDK isn't in the main bundle
       const { GoogleAuthProvider, getAuth, signInWithPopup } = await import("firebase/auth");
       const { user } = await signInWithPopup(getAuth(firebaseApp!), new GoogleAuthProvider());
-      await googleSignIn.mutateAsync({
-        email: user.email ?? "",
-        name: user.displayName ?? undefined,
-        photo: user.photoURL ?? undefined,
-      });
+      await googleSignIn.mutateAsync(await user.getIdToken());
       onSuccess();
     } catch (err) {
       const code = (err as { code?: string }).code;

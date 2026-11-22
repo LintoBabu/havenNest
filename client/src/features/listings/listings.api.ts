@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api-client";
+import { savedKeys } from "@/features/saved/saved.api";
 import type { Listing, ListingInput, ListingSearchParams, PublicUser } from "@/types/api";
 import { listingSearchKey, searchListings } from "./listing-search";
 
@@ -63,6 +64,9 @@ export function useDeleteListing() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: listingsApi.remove,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.all }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: listingKeys.all }),
+      queryClient.invalidateQueries({ queryKey: savedKeys.all }),
+    ]),
   });
 }

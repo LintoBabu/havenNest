@@ -3,14 +3,17 @@ import { apiRequest } from "@/lib/api-client";
 import type { User } from "@/types/api";
 import { useAuthStore } from "./auth.store";
 
-export type SignInValues = { email: string; password: string };
-export type SignUpValues = SignInValues & { username: string };
-export type GoogleProfile = { email: string; name?: string; photo?: string };
+export type SignInValues = { identifier: string; password: string };
+export type SignUpValues = { email: string; username: string; password: string; displayName?: string };
 
 export const authApi = {
   signIn: (body: SignInValues) => apiRequest<User>("/auth/sign-in", { method: "POST", body }),
+  forgotPassword: (identifier: string) =>
+    apiRequest<{ message: string }>("/auth/forgot-password", { method: "POST", body: { identifier } }),
+  resetPassword: (token: string, password: string) =>
+    apiRequest<void>("/auth/reset-password", { method: "POST", body: { token, password } }),
   signUp: (body: SignUpValues) => apiRequest<User>("/auth/sign-up", { method: "POST", body }),
-  google: (body: GoogleProfile) => apiRequest<User>("/auth/google", { method: "POST", body }),
+  google: (idToken: string) => apiRequest<User>("/auth/google", { method: "POST", body: { idToken } }),
   signOut: () => apiRequest<void>("/auth/sign-out", { method: "POST" }),
   me: () => apiRequest<User>("/auth/me"),
 };

@@ -29,7 +29,7 @@ export default function AboutPage() {
       <h2 className="mt-14 text-2xl font-semibold tracking-tight">How it&apos;s built</h2>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {STACK.map(({ icon: Icon, title, text }) => (
-          <div key={title} className="flex gap-4 rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+          <div key={title} className="flex gap-4 rounded-2xl bg-surface p-5 ring-1 ring-stroke/65 dark:bg-zinc-900 dark:ring-zinc-800">
             <Icon className="size-5 shrink-0 text-brand-600 dark:text-brand-400" />
             <div>
               <h3 className="font-semibold">{title}</h3>

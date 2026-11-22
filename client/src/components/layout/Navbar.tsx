@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router";
-import { Menu, Plus, Search, X } from "lucide-react";
+import { Menu, Plus, X } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button-styles";
 import { useCurrentUser } from "@/features/auth/auth.store";
+import { ListingSearchInput } from "@/features/listings/components/ListingSearchInput";
+import { readListingSearchParams } from "@/features/listings/listing-search";
 import { cn } from "@/lib/utils";
 import { AccountMenu } from "./AccountMenu";
 import { Logo } from "./Logo";
@@ -31,13 +33,13 @@ function SearchBox({ className }: { className?: string }) {
 
   return (
     <form onSubmit={onSubmit} role="search" className={cn("relative select-none", className)}>
-      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-400" />
-      <input
+      <ListingSearchInput
         value={q}
-        onChange={(e) => setQ(e.target.value)}
+        onChange={setQ}
+        filters={readListingSearchParams(params)}
         placeholder="Search city, area or title"
-        aria-label="Search listings"
-        className="h-10 w-full rounded-xl bg-zinc-100 pr-3 pl-10 text-sm ring-1 ring-transparent transition placeholder:text-zinc-500 focus:bg-white focus:ring-brand-500 focus:outline-none dark:bg-zinc-900 dark:focus:bg-zinc-900"
+        label="Search listings"
+        inputClassName="h-10 bg-surface-muted ring-1 ring-transparent transition placeholder:text-zinc-500 focus:bg-surface focus:ring-brand-500 focus:outline-none dark:bg-zinc-900 dark:focus:bg-zinc-900"
       />
     </form>
   );
@@ -75,7 +77,7 @@ export function Navbar() {
   const toggleMenu = () => setMenuOpenOn(menuOpen ? null : location.key);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-white/80 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/80">
+    <header className="sticky top-0 z-40 border-b border-stroke/65 bg-surface/95 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/80">
       <div className="container-page flex h-16 items-center gap-4">
         <Logo />
         <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -84,7 +86,7 @@ export function Navbar() {
               key={link.label}
               to={link.to}
               end
-              className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-surface-muted hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               {link.label}
             </NavLink>
@@ -96,7 +98,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleMenu}
-            className="grid size-10 place-items-center rounded-xl hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800"
+            className="grid size-10 place-items-center rounded-xl hover:bg-surface-muted lg:hidden dark:hover:bg-zinc-800"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
           >
@@ -110,11 +112,11 @@ export function Navbar() {
           <div className="container-page flex flex-col gap-1 py-4">
             <SearchBox key={searchKey} className="mb-3 md:hidden" />
             {NAV_LINKS.map((link) => (
-              <Link key={link.label} to={link.to} className="rounded-lg px-3 py-2.5 font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              <Link key={link.label} to={link.to} className="rounded-lg px-3 py-2.5 font-medium hover:bg-surface-muted dark:hover:bg-zinc-800">
                 {link.label}
               </Link>
             ))}
-            <Link to="/listings/new" className="rounded-lg px-3 py-2.5 font-medium text-brand-700 hover:bg-zinc-100 dark:text-brand-400 dark:hover:bg-zinc-800">
+            <Link to="/listings/new" className="rounded-lg px-3 py-2.5 font-medium text-brand-700 hover:bg-surface-muted dark:text-brand-400 dark:hover:bg-zinc-800">
               List your property
             </Link>
           </div>

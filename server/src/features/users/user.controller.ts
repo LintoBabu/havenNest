@@ -16,25 +16,49 @@ const assertSelf = (req: Request<IdParams>, action: string) => {
 
 /** Public contact details of a user (e.g. a landlord). */
 export async function getUser(req: Request<IdParams>, res: Response) {
-  const user = await UserModel.findById(req.params.id).select("username email avatar");
+  const user = await UserModel.findById(req.params.id).select("username displayName email avatar");
   if (!user) throw httpError(404, "User not found");
   res.json(user);
 }
 
+export async function getMemberProfile(req: Request<IdParams>, res: Response) {
+  const member = await UserModel.findById(req.params.id).select("username displayName avatar createdAt").lean();
+  if (!member) throw httpError(404, "Member not found");
+
+  const listings = await ListingModel.find({ owner: member._id }).sort({ createdAt: -1, _id: -1 }).lean();
+  res.json({ member, listings });
+}
+
 export async function updateUser(req: Request<IdParams, unknown, UpdateUserInput>, res: Response) {
   assertSelf(req, "update");
-  const { password, currentPassword, ...profile } = req.body;
-  const user = await UserModel.findById(req.params.id).select(password ? "+password" : "");
+  const { password, currentPassword, displayName, ...profile } = req.body;
+  const user = await UserModel.findById(req.params.id).select(password || profile.email ? "+password" : "");
   if (!user) throw httpError(404, "User not found");
 
-  if (password) {
-    if (!(await verifyPassword(user.password, currentPassword ?? ""))) {
+  const previousEmail = user.email;
+  const previousPassword = user.password;
+  user.set(profile);
+  if (displayName !== undefined) user.displayName = displayName || undefined;
+  if (password || user.isModified("email")) {
+    if (!currentPassword || !(await verifyPassword(previousPassword, currentPassword))) {
       throw httpError(400, "Your current password is incorrect");
     }
-    user.password = await hashPassword(password);
+    if (password) user.password = await hashPassword(password);
+    user.set({ passwordResetHash: undefined, passwordResetExpiresAt: undefined, passwordResetRequestedAt: undefined });
+    user.markModified("passwordResetHash");
+    user.markModified("passwordResetExpiresAt");
+    user.markModified("passwordResetRequestedAt");
+    // Only write if the credentials we verified are still current.
+    user.$where = { password: previousPassword, email: previousEmail };
   }
-  user.set(profile);
-  await user.save();
+  try {
+    await user.save();
+  } catch (error) {
+    if (user.$where && error instanceof Error && error.name === "DocumentNotFoundError") {
+      throw httpError(409, "Your sign-in details changed. Sign in again and retry.");
+    }
+    throw error;
+  }
 
   res.json(toPublicUser(user));
 }

@@ -3,13 +3,18 @@
 export type User = {
   _id: string;
   username: string;
+  displayName?: string;
   email: string;
   avatar: string;
   createdAt: string;
   updatedAt: string;
 };
 
-export type PublicUser = Pick<User, "_id" | "username" | "email" | "avatar">;
+export type PublicUser = Pick<User, "_id" | "username" | "displayName" | "email" | "avatar">;
+export type MemberProfile = {
+  member: Pick<User, "_id" | "username" | "displayName" | "avatar" | "createdAt">;
+  listings: Listing[];
+};
 
 export type ListingType = "rent" | "sale";
 
@@ -84,4 +89,4 @@ export type Enquiry = {
 };
 
 export type ReceivedEnquiry = Enquiry & { from: PublicUser | null };
-export type SentEnquiry = Enquiry & { to: Pick<PublicUser, "_id" | "username" | "avatar"> | null };
+export type SentEnquiry = Enquiry & { to: Pick<PublicUser, "_id" | "username" | "displayName" | "avatar"> | null };

@@ -25,8 +25,8 @@ export function Select<T extends string>({ value, onChange, options, label, clas
           "group inline-flex h-11 items-center justify-between gap-2 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition outline-none",
           "focus-visible:ring-2 focus-visible:ring-brand-500 data-[state=open]:ring-2 data-[state=open]:ring-brand-500",
           variant === "field"
-            ? "bg-white text-zinc-900 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800"
-            : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
+            ? "bg-surface text-zinc-900 ring-1 ring-stroke hover:bg-brand-50 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+            : "bg-surface-muted text-zinc-800 hover:bg-brand-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
           className,
         )}
       >
@@ -40,7 +40,7 @@ export function Select<T extends string>({ value, onChange, options, label, clas
           position="popper"
           sideOffset={6}
           className={cn(
-            "z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl bg-white p-1 shadow-xl ring-1 shadow-zinc-950/10 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800",
+            "z-50 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl bg-surface p-1 shadow-xl ring-1 shadow-zinc-950/10 ring-stroke dark:bg-zinc-900 dark:ring-zinc-800",
             "data-[state=open]:animate-pop-in",
           )}
         >
@@ -51,7 +51,7 @@ export function Select<T extends string>({ value, onChange, options, label, clas
                 value={option.value}
                 className={cn(
                   "relative flex cursor-pointer items-center rounded-lg py-2 pr-3 pl-8 text-sm outline-none select-none",
-                  "text-zinc-700 data-[highlighted]:bg-zinc-100 data-[highlighted]:text-zinc-900 dark:text-zinc-300 dark:data-[highlighted]:bg-zinc-800 dark:data-[highlighted]:text-white",
+                  "text-zinc-700 data-[highlighted]:bg-surface-muted data-[highlighted]:text-zinc-900 dark:text-zinc-300 dark:data-[highlighted]:bg-zinc-800 dark:data-[highlighted]:text-white",
                   "data-[state=checked]:font-semibold",
                 )}
               >

@@ -67,7 +67,7 @@ export function ListingCard({ listing, eager = false }: ListingCardProps) {
       onPointerEnter={prefetch}
       onFocus={prefetch}
       draggable={false}
-      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 select-none ring-zinc-200/80 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-zinc-900/5 dark:bg-zinc-900 dark:ring-zinc-800"
+      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 select-none ring-stroke/65 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-900/5 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
         <img
@@ -124,7 +124,7 @@ export function ListingCard({ listing, eager = false }: ListingCardProps) {
 
 export function ListingCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-zinc-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+    <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-stroke/65 dark:bg-zinc-900 dark:ring-zinc-800">
       <Skeleton className="aspect-[4/3] rounded-none" />
       <div className="space-y-3 p-4">
         <Skeleton className="h-5 w-3/4" />

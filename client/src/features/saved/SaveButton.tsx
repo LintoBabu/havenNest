@@ -49,7 +49,7 @@ export function SaveButton({ listingId, variant = "overlay", className }: SaveBu
           "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium ring-1 transition",
           saved
             ? "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:ring-rose-900"
-            : "bg-white text-zinc-800 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800",
+            : "bg-surface text-zinc-800 ring-stroke hover:bg-surface-muted dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800 dark:hover:bg-zinc-800",
           className,
         )}
       >

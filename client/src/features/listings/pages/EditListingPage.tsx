@@ -26,7 +26,7 @@ export default function EditListingPage() {
           icon={<Lock className="size-6" />}
           title={error ? "Listing not found" : "You can only edit your own listings"}
           action={
-            <Link to="/profile" className={buttonClasses()}>
+            <Link to="/profile#listings" className={buttonClasses()}>
               Go to your listings
             </Link>
           }

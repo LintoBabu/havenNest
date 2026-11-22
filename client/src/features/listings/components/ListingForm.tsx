@@ -47,7 +47,7 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
   const priceHint = type === "rent" ? "Rent per month" : "Total asking price";
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6 [&_:is(input,textarea,select)]:scroll-my-24" noValidate>
       <Section title="Basics" description="What are you listing, and where is it?">
         <Controller
           control={control}
@@ -250,8 +250,7 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
         />
       </Section>
 
-      {/* Action bar pinned to the bottom edge: always reachable, never covers a field */}
-      <div className="sticky bottom-0 z-20 -mx-4 mt-2 border-t border-zinc-200 bg-white/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:border-zinc-800 dark:bg-zinc-950/85">
+      <div className="sticky bottom-3 z-20 rounded-2xl bg-surface/95 p-3 shadow-lg shadow-brand-950/10 ring-1 ring-stroke backdrop-blur-xl sm:px-5 dark:bg-zinc-900/95 dark:shadow-black/30 dark:ring-zinc-700">
         <div className="flex items-center justify-between gap-4">
           <p className="hidden text-sm text-zinc-500 sm:block">
             {requireChanges
@@ -260,7 +259,7 @@ export function ListingForm({ defaultValues, submitLabel, requireChanges = false
                 : "No changes yet."
               : "You can edit your listing any time after publishing."}
           </p>
-          <Button type="submit" size="lg" loading={isSubmitting} disabled={requireChanges && !isDirty} className="w-full sm:w-auto">
+          <Button type="submit" loading={isSubmitting} disabled={requireChanges && !isDirty} className="w-full sm:w-auto">
             {submitLabel}
           </Button>
         </div>

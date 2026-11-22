@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const itemClass = cn(
   "flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none select-none",
-  "text-zinc-700 data-[highlighted]:bg-zinc-100 data-[highlighted]:text-zinc-900 dark:text-zinc-300 dark:data-[highlighted]:bg-zinc-800 dark:data-[highlighted]:text-white",
+  "text-zinc-700 data-[highlighted]:bg-surface-muted data-[highlighted]:text-zinc-900 dark:text-zinc-300 dark:data-[highlighted]:bg-zinc-800 dark:data-[highlighted]:text-white",
 );
 
 const THEMES: { value: Theme; label: string; icon: typeof Sun }[] = [
@@ -36,18 +36,18 @@ export function AccountMenu({ user }: { user: User }) {
         <Menu.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-64 rounded-2xl bg-white p-1.5 shadow-xl ring-1 shadow-zinc-950/10 ring-zinc-200 data-[state=open]:animate-pop-in dark:bg-zinc-900 dark:ring-zinc-800"
+          className="z-50 w-64 rounded-2xl bg-surface p-1.5 shadow-xl ring-1 shadow-zinc-950/10 ring-stroke data-[state=open]:animate-pop-in dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <div className="flex items-center gap-3 px-2.5 py-2">
             <img src={user.avatar} alt="" referrerPolicy="no-referrer" className="size-10 rounded-full object-cover" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{user.username}</p>
+              <p className="truncate text-sm font-semibold">{user.displayName || user.username}</p>
               <p className="truncate text-xs text-zinc-500">{user.email}</p>
             </div>
           </div>
           <Menu.Separator className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
           <Menu.Item asChild className={itemClass}>
-            <Link to="/profile">
+            <Link to="/profile#account">
               <UserRound className="size-4" /> Profile
             </Link>
           </Menu.Item>

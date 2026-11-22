@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { api, signedInUser } from "./helpers.js";
 
 const alice = { username: "alice", email: "alice@test.com", password: "secret123" };
@@ -31,7 +32,29 @@ describe("POST /api/auth/sign-up", () => {
       .post("/api/auth/sign-up")
       .send({ ...alice, username: "alice2", email: "ALICE@test.com" });
     expect(res.status).toBe(409);
+    expect(res.body.field).toBe("email");
     expect(res.body.message).toMatch(/email/);
+  });
+
+  it("enforces case-insensitive username uniqueness even on concurrent sign-ups", async () => {
+    const responses = await Promise.all([
+      api().post("/api/auth/sign-up").send(alice),
+      api().post("/api/auth/sign-up").send({ ...alice, username: " ALICE ", email: "other@test.com" }),
+    ]);
+    expect(responses.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(responses.find((res) => res.status === 409)?.body.field).toBe("username");
+  });
+
+  it("allows two accounts to share an optional display name", async () => {
+    const first = await api().post("/api/auth/sign-up").send({ ...alice, displayName: "  Alice Rao  " }).expect(201);
+    const second = await api().post("/api/auth/sign-up").send({
+      ...alice,
+      username: "alice.rao",
+      email: "other@test.com",
+      displayName: "Alice Rao",
+    }).expect(201);
+    expect(first.body.displayName).toBe("Alice Rao");
+    expect(second.body.displayName).toBe("Alice Rao");
   });
 
   it("returns 400 for malformed JSON", async () => {
@@ -60,20 +83,37 @@ describe("POST /api/auth/sign-in", () => {
 });
 
 describe("POST /api/auth/google", () => {
-  it("creates a user on first sign-in, then signs the same user in", async () => {
-    const body = { name: "Carol Smith", email: "carol@test.com", photo: "https://example.com/c.jpg" };
-    const first = await api().post("/api/auth/google").send(body);
-    expect(first.status).toBe(201);
-    expect(first.body.username).toMatch(/^carolsmith[0-9a-f]{4}$/);
-    expect(first.body.avatar).toBe(body.photo);
-
-    const second = await api().post("/api/auth/google").send(body);
-    expect(second.status).toBe(200);
-    expect(second.body._id).toBe(first.body._id);
+  it("verifies the signed Firebase identity before creating or resuming a Google account", async () => {
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    const key = { ...await exportJWK(publicKey), kid: "test-key", alg: "RS256", use: "sig" };
+    const getKeys = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ keys: [key] }));
+    const picture = "https://lh3.googleusercontent.com/photo";
+    const token = (audience: string, emailVerified: boolean) => new SignJWT({
+      email: "carol@test.com",
+      email_verified: emailVerified,
+      name: "Carol Smith",
+      picture,
+      auth_time: Math.floor(Date.now() / 1000),
+      firebase: { sign_in_provider: "google.com" },
+    }).setProtectedHeader({ alg: "RS256", kid: key.kid })
+      .setAudience(audience).setIssuer("https://securetoken.google.com/haven-test")
+      .setSubject("google-user").setIssuedAt().setExpirationTime("5m").sign(privateKey);
+    try {
+      await api().post("/api/auth/google").send({ idToken: await token("other-project", true) }).expect(401);
+      await api().post("/api/auth/google").send({ idToken: await token("haven-test", false) }).expect(401);
+      const body = { idToken: await token("haven-test", true) };
+      const first = await api().post("/api/auth/google").send(body).expect(201);
+      expect(first.body).toMatchObject({ displayName: "Carol Smith", avatar: picture });
+      expect(first.body.username).toMatch(/^carolsmith[0-9a-f]{4}$/);
+      const second = await api().post("/api/auth/google").send(body).expect(200);
+      expect(second.body._id).toBe(first.body._id);
+    } finally {
+      getKeys.mockRestore();
+    }
   });
 
-  it("requires a valid email", async () => {
-    await api().post("/api/auth/google").send({ name: "No Email" }).expect(400);
+  it("rejects a Google profile submitted without a signed token", async () => {
+    await api().post("/api/auth/google").send({ email: "carol@test.com" }).expect(400);
   });
 });
 

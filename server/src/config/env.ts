@@ -9,6 +9,9 @@ const EnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
+  FIREBASE_PROJECT_ID: z.string().trim().optional(),
+  RESEND_API_KEY: z.string().trim().optional(),
+  PASSWORD_RESET_FROM: z.string().trim().optional(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

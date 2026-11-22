@@ -4,7 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ShieldAlert } from "lucide-react";
+import { ChevronDown, LockKeyhole, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Card } from "@/components/ui/Feedback";
@@ -26,7 +26,7 @@ const schema = z
     path: ["password"],
   });
 
-function ChangePassword({ user }: { user: User }) {
+function ChangePassword({ user, expanded }: { user: User; expanded: boolean }) {
   const updateProfile = useUpdateProfile(user._id);
   const { register, handleSubmit, formState, reset, control } = useForm({
     resolver: zodResolver(schema),
@@ -35,42 +35,49 @@ function ChangePassword({ user }: { user: User }) {
   const password = useWatch({ control, name: "password" });
 
   return (
-    <Card className="p-6 md:p-8">
-      <h2 className="text-lg font-semibold">Change password</h2>
-      <p className="mt-1 text-sm text-zinc-500">For your security, enter your current password first.</p>
-      <form
-        noValidate
-        className="mt-6 grid max-w-md gap-4"
-        onSubmit={handleSubmit(async ({ currentPassword, password: newPassword }) => {
-          try {
-            await updateProfile.mutateAsync({ currentPassword, password: newPassword });
-            reset();
-            toast.success("Password changed");
-          } catch (err) {
-            toast.error((err as Error).message);
-          }
-        })}
-      >
-        <Field label="Current password" error={formState.errors.currentPassword?.message}>
-          {(a) => <PasswordInput {...a} autoComplete="current-password" {...register("currentPassword")} />}
-        </Field>
-        <Field label="New password" error={formState.errors.password?.message}>
-          {(a) => (
-            <div className="flex flex-col gap-2">
-              <PasswordInput {...a} autoComplete="new-password" {...register("password")} />
-              <PasswordStrength password={password} />
-            </div>
-          )}
-        </Field>
-        <Field label="Confirm new password" error={formState.errors.confirm?.message}>
-          {(a) => <PasswordInput {...a} autoComplete="new-password" {...register("confirm")} />}
-        </Field>
-        <div>
-          <Button type="submit" loading={updateProfile.isPending}>
-            Update password
-          </Button>
-        </div>
-      </form>
+    <Card>
+      <details className="group" open={expanded || undefined}>
+        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-[var(--radius-card)] px-5 py-4 text-sm [&::-webkit-details-marker]:hidden">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-300">
+            <LockKeyhole className="size-5" aria-hidden />
+          </span>
+          <span className="font-semibold">Change password</span>
+          <ChevronDown className="ml-auto size-5 shrink-0 text-zinc-500 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <form
+          noValidate
+          className="grid items-start gap-4 border-t border-zinc-200 px-5 py-4 lg:grid-cols-3 dark:border-zinc-800"
+          onSubmit={handleSubmit(async ({ currentPassword, password: newPassword }) => {
+            try {
+              await updateProfile.mutateAsync({ currentPassword, password: newPassword });
+              reset();
+              toast.success("Password changed");
+            } catch (err) {
+              toast.error((err as Error).message);
+            }
+          })}
+        >
+          <Field label="Current password" error={formState.errors.currentPassword?.message}>
+            {(a) => <PasswordInput {...a} autoComplete="current-password" {...register("currentPassword")} />}
+          </Field>
+          <Field label="New password" error={formState.errors.password?.message}>
+            {(a) => (
+              <div className="flex flex-col gap-2">
+                <PasswordInput {...a} autoComplete="new-password" {...register("password")} />
+                <PasswordStrength password={password} />
+              </div>
+            )}
+          </Field>
+          <Field label="Confirm new password" error={formState.errors.confirm?.message}>
+            {(a) => <PasswordInput {...a} autoComplete="new-password" {...register("confirm")} />}
+          </Field>
+          <div className="lg:col-span-3 lg:justify-self-end">
+            <Button type="submit" loading={updateProfile.isPending}>
+              Update password
+            </Button>
+          </div>
+        </form>
+      </details>
     </Card>
   );
 }
@@ -81,7 +88,7 @@ function DangerZone({ user }: { user: User }) {
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <Card className="flex flex-col gap-4 p-6 ring-red-200 sm:flex-row sm:items-center sm:justify-between md:p-8 dark:ring-red-900/60">
+    <Card className="flex flex-col gap-3 px-5 py-4 ring-red-200 sm:flex-row sm:items-center sm:justify-between dark:ring-red-900/60">
       <div className="flex gap-4">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
           <ShieldAlert className="size-5" />
@@ -115,10 +122,10 @@ function DangerZone({ user }: { user: User }) {
   );
 }
 
-export function SecuritySettings({ user }: { user: User }) {
+export function SecuritySettings({ user, expandPassword }: { user: User; expandPassword: boolean }) {
   return (
-    <div className="flex flex-col gap-6">
-      <ChangePassword user={user} />
+    <div id="security" className="flex scroll-mt-20 flex-col gap-4">
+      <ChangePassword user={user} expanded={expandPassword} />
       <DangerZone user={user} />
     </div>
   );

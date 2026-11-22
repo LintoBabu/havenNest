@@ -7,19 +7,14 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { accountConflictField, accountFields } from "../account-fields";
 import { useSignUp } from "../auth.api";
 import { AuthLayout } from "../components/AuthLayout";
 import { GoogleButton } from "../components/GoogleButton";
 import { PasswordStrength } from "../components/PasswordStrength";
 
 const schema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, "At least 3 characters")
-    .max(30, "At most 30 characters")
-    .regex(/^[a-zA-Z0-9_.-]+$/, "Letters, numbers, dots, dashes and underscores only"),
-  email: z.email("Enter a valid email"),
+  ...accountFields,
   password: z.string().min(6, "At least 6 characters"),
 });
 
@@ -29,9 +24,9 @@ export default function SignUpPage() {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? "/";
   const signUp = useSignUp();
-  const { register, handleSubmit, formState, control } = useForm({
+  const { register, handleSubmit, formState, control, setError } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { username: "", email: "", password: "" },
+    defaultValues: { displayName: "", username: "", email: "", password: "" },
   });
   const password = useWatch({ control, name: "password" });
 
@@ -42,7 +37,6 @@ export default function SignUpPage() {
 
   return (
     <AuthLayout
-      slide={1}
       title="Create your account"
       subtitle={
         <>
@@ -56,9 +50,22 @@ export default function SignUpPage() {
       <form
         noValidate
         className="flex flex-col gap-4"
-        onSubmit={handleSubmit((values) => signUp.mutateAsync(values).then(done, (err: Error) => toast.error(err.message)))}
+        onSubmit={handleSubmit(async (values) => {
+          try {
+            await signUp.mutateAsync(values);
+            done();
+          } catch (error) {
+            const field = accountConflictField(error);
+            const message = (error as Error).message;
+            if (field) setError(field, { message }, { shouldFocus: true });
+            else toast.error(message);
+          }
+        })}
       >
-        <Field label="Username" hint="This is how owners will see you" error={formState.errors.username?.message}>
+        <Field label="Display name (optional)" error={formState.errors.displayName?.message}>
+          {(a) => <Input {...a} autoComplete="name" placeholder="Jane Doe" {...register("displayName")} />}
+        </Field>
+        <Field label="Username" hint="A unique handle for your profile" error={formState.errors.username?.message}>
           {(a) => <Input {...a} autoComplete="username" placeholder="jane.doe" {...register("username")} />}
         </Field>
         <Field label="Email" error={formState.errors.email?.message}>

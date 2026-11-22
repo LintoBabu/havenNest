@@ -45,7 +45,7 @@ export default function SearchPage() {
       <h1 className="text-3xl font-semibold tracking-tight">{heading}</h1>
       <p role="status" className="mt-1 text-zinc-500">{resultsStatus}</p>
 
-      <div className="sticky top-16 z-30 -mx-4 mt-6 bg-zinc-50/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:bg-zinc-950/90">
+      <div className="sticky top-16 z-30 -mx-4 mt-6 bg-canvas/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:bg-zinc-950/90">
         <SearchFilters value={filters} onChange={update} onReset={() => setUrlParams({}, { replace: true })} />
       </div>
 

@@ -55,7 +55,7 @@ export function EmiCalculator({ price }: { price: number }) {
         <Slider label="Interest rate" value={rate} display={`${rate.toFixed(2)}%`} min={6} max={14} step={0.25} onChange={setRate} />
         <Slider label="Tenure" value={years} display={`${years} years`} min={5} max={30} step={1} onChange={setYears} />
       </div>
-      <div className="mt-6 grid gap-4 rounded-2xl bg-zinc-50 p-5 sm:grid-cols-3 dark:bg-zinc-950/60">
+      <div className="mt-6 grid gap-4 rounded-2xl bg-surface-muted p-5 sm:grid-cols-3 dark:bg-zinc-950/60">
         <div>
           <p className="text-xs text-zinc-500">Monthly EMI</p>
           <p className="text-2xl font-semibold text-brand-700 tabular-nums dark:text-brand-400">{formatPrice(Math.round(emi))}</p>

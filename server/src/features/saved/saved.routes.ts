@@ -22,9 +22,16 @@ savedRoutes.get("/", async (req: Request, res: Response) => {
   res.json([...ids].reverse().flatMap((id) => byId.get(id.toString()) ?? []));
 });
 
-// GET /api/me/saved/ids → just the ids, so cards can show a filled heart cheaply
+// GET /api/me/saved/ids → IDs of saved listings that still exist
 savedRoutes.get("/ids", async (req: Request, res: Response) => {
-  res.json((await savedIds(currentUserId(req))).map(String));
+  const ids = await savedIds(currentUserId(req));
+  if (!ids.length) {
+    res.json([]);
+    return;
+  }
+  const listings = await ListingModel.find({ _id: { $in: ids } }).select("_id").lean();
+  const existingIds = new Set(listings.map((listing) => listing._id.toString()));
+  res.json(ids.map(String).filter((id) => existingIds.has(id)));
 });
 
 // PUT /api/me/saved/:listingId → save (idempotent)

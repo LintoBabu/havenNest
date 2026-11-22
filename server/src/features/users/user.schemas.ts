@@ -7,7 +7,9 @@ export const usernameSchema = z
   .max(30, "Username must be at most 30 characters")
   .regex(/^[a-zA-Z0-9_.-]+$/, "Username can only use letters, numbers, dots, dashes and underscores");
 
-export const emailSchema = z.email({ error: "Please enter a valid email" }).trim().toLowerCase();
+export const displayNameSchema = z.string().trim().max(60, "Display name must be at most 60 characters");
+
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email({ error: "Please enter a valid email" }));
 
 export const passwordSchema = z
   .string({ error: "Password is required" })
@@ -17,10 +19,11 @@ export const passwordSchema = z
 export const UpdateUserSchema = z
   .object({
     username: usernameSchema.optional(),
+    displayName: displayNameSchema.optional(),
     email: emailSchema.optional(),
     password: passwordSchema.optional(),
-    /** Required when changing the password, so a stolen session can't lock the owner out. */
-    currentPassword: z.string().optional(),
+    /** Required when changing the account's email or password. */
+    currentPassword: z.string().max(128).optional(),
     avatar: z.url({ error: "Avatar must be a URL" }).optional(),
   })
   .refine((data) => Object.entries(data).some(([k, v]) => k !== "currentPassword" && v !== undefined), "Nothing to update")

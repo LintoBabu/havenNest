@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Code2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 
 const GITHUB_PROFILE = "https://github.com/LintoBabu";
@@ -25,16 +26,16 @@ const COLUMNS = [
     title: "Owners",
     links: [
       { to: "/listings/new", label: "List a property" },
-      { to: "/profile", label: "Manage listings" },
+      { to: "/profile#listings", label: "Manage listings" },
       { to: "/profile#enquiries", label: "Enquiries" },
     ],
   },
   { title: "Company", links: [{ to: "/about", label: "About HavenNest" }] },
 ];
 
-export function Footer() {
+export function Footer({ className }: { className?: string }) {
   return (
-    <footer className="mt-24 border-t border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+    <footer className={cn("mt-24 border-t border-stroke/65 bg-surface-muted dark:border-zinc-800 dark:bg-zinc-950", className)}>
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <Logo />
@@ -46,7 +47,7 @@ export function Footer() {
               href={GITHUB_PROFILE}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-zinc-200 transition hover:bg-zinc-50 dark:ring-zinc-800 dark:hover:bg-zinc-900"
+              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-stroke transition hover:bg-surface dark:ring-zinc-800 dark:hover:bg-zinc-900"
             >
               <GitHubIcon className="size-4" /> LintoBabu
             </a>
@@ -54,7 +55,7 @@ export function Footer() {
               href={SOURCE_CODE}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-zinc-200 transition hover:bg-zinc-50 dark:ring-zinc-800 dark:hover:bg-zinc-900"
+              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ring-1 ring-stroke transition hover:bg-surface dark:ring-zinc-800 dark:hover:bg-zinc-900"
             >
               <Code2 className="size-4" /> View source
             </a>
@@ -75,7 +76,7 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="container-page flex flex-col gap-2 border-t border-zinc-200 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
+      <div className="container-page flex flex-col gap-2 border-t border-stroke/65 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
         <span>© {new Date().getFullYear()} HavenNest · A portfolio project</span>
         <span>
           Designed &amp; built by{" "}

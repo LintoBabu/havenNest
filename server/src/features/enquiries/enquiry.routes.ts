@@ -17,7 +17,7 @@ export const CreateEnquirySchema = z.object({
 });
 
 const POPULATE_LISTING = { path: "listing", select: "title images address type price offer discountPrice" };
-const POPULATE_USER = "username avatar email";
+const POPULATE_USER = "username displayName avatar email";
 
 /** Mounted at /api/enquiries. */
 export const enquiryRoutes = Router();
@@ -40,7 +40,8 @@ enquiryRoutes.post(
 
 // GET /api/enquiries/received → enquiries about my listings, newest first
 enquiryRoutes.get("/received", async (req: Request, res: Response) => {
-  const enquiries = await EnquiryModel.find({ to: currentUserId(req) })
+  const user = currentUserId(req);
+  const enquiries = await EnquiryModel.find({ to: user, deletedBy: { $ne: user } })
     .sort({ createdAt: -1 })
     .populate(POPULATE_LISTING)
     .populate("from", POPULATE_USER)
@@ -50,21 +51,39 @@ enquiryRoutes.get("/received", async (req: Request, res: Response) => {
 
 // GET /api/enquiries/sent → enquiries I sent, newest first
 enquiryRoutes.get("/sent", async (req: Request, res: Response) => {
-  const enquiries = await EnquiryModel.find({ from: currentUserId(req) })
+  const user = currentUserId(req);
+  const enquiries = await EnquiryModel.find({ from: user, deletedBy: { $ne: user } })
     .sort({ createdAt: -1 })
     .populate(POPULATE_LISTING)
-    .populate("to", "username avatar")
+    .populate("to", "username displayName avatar")
     .lean();
   res.json(enquiries);
 });
 
 // POST /api/enquiries/:id/read → mark a received enquiry as read
 enquiryRoutes.post("/:id/read", async (req: Request<{ id: string }>, res: Response) => {
+  const user = currentUserId(req);
   const updated = await EnquiryModel.findOneAndUpdate(
-    { _id: req.params.id, to: currentUserId(req) },
+    { _id: req.params.id, to: user, deletedBy: { $ne: user } },
     { $set: { readAt: new Date() } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!updated) throw httpError(404, "Enquiry not found");
   res.json(updated);
+});
+
+// DELETE /api/enquiries/:id → remove the calling participant's copy
+enquiryRoutes.delete("/:id", async (req: Request<{ id: string }>, res: Response) => {
+  const user = currentUserId(req);
+  const enquiry = await EnquiryModel.findOneAndUpdate(
+    { _id: req.params.id, $or: [{ from: user }, { to: user }] },
+    { $addToSet: { deletedBy: user } },
+    { returnDocument: "after", timestamps: false },
+  ).select("from to +deletedBy").lean();
+  if (!enquiry) throw httpError(404, "Enquiry not found");
+
+  if (enquiry.deletedBy.length >= 2) {
+    await EnquiryModel.deleteOne({ _id: enquiry._id, deletedBy: { $all: [enquiry.from, enquiry.to] } });
+  }
+  res.status(204).end();
 });
