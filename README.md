@@ -38,7 +38,7 @@ Owners list a home with photos in minutes. Guests can preview HavenNest on Home,
 | | |
 |---|---|
 | **Client** | React 19 + React Compiler, TypeScript 7, Vite 8 (Rolldown), React Router 8 (lazy routes), TanStack Query 5, Zustand 5, React Hook Form + Zod 4, Tailwind CSS v4, lucide icons, sonner |
-| **Server** | Node.js 26 LTS, Express 5, TypeScript 7, Zod 4 request validation, Mongoose 9, JWT via `jose` in httpOnly cookies, Argon2id password hashing, Multer + Cloudinary |
+| **Server** | Node.js 26 LTS, Express 5, TypeScript 7, Zod 4 request validation, Mongoose 9, JWT via `jose` in httpOnly cookies, Argon2id password hashing, Multer with Vercel Blob or Cloudinary |
 | **Quality** | Strict TypeScript, ESLint 10 (incl. React Compiler rules), Vitest 5 + Supertest (API on in-memory MongoDB), React Testing Library, GitHub Actions CI |
 | **Tooling** | pnpm 12 workspaces (one install, one `dev` command), Docker Compose for MongoDB, seed script |
 
@@ -136,19 +136,21 @@ Usernames and emails must be unique regardless of letter case. When upgrading an
 
 ### Optional services
 
-- **Image uploads:** add your [Cloudinary](https://cloudinary.com) keys to `server/.env`. Without them, uploads return a clear "not configured" message.
+- **Image uploads.** Set `BLOB_READ_WRITE_TOKEN` for a public Vercel Blob store or add your [Cloudinary](https://cloudinary.com) keys to `server/.env`. The demo uses Vercel Blob. Listing photos and profile pictures are served through public image URLs.
 - **Google sign-in.** Set `VITE_FIREBASE_API_KEY` in `client/.env` and `FIREBASE_PROJECT_ID` in `server/.env` for the same Firebase project. The client hides the button when its API key is absent.
 - **Password reset email.** Set `RESEND_API_KEY` and `PASSWORD_RESET_FROM` in `server/.env` using a verified sender with [Resend](https://resend.com). Set `CLIENT_URL` to the app's HTTPS URL in production. Reset links expire after 30 minutes. If you forget your email, you can sign in with your username. A password reset still needs access to the account's email inbox.
 
 ## Demo deployment on Vercel
 
-The [live HavenNest demo](https://havennest.vercel.app/) uses the [HavenNest API](https://havennest-api.vercel.app/api/health) and a separate MongoDB Atlas database seeded with sample listings. The Vercel frontend and backend projects both track `main` in this repository.
+The [live HavenNest demo](https://havennest.vercel.app/) and its [API](https://havennest.vercel.app/api/health) share one Vercel project that tracks `main`. The MongoDB Atlas demo database contains sample listings.
 
-Link a Vercel project rooted at `server`. The Express entry point is `server/index.ts`. Configure a dedicated demo MongoDB database with `MONGO_URI` or the Atlas integration's `MONGODB_URI`, a fresh sensitive `JWT_SECRET`, and `NODE_ENV=production`. Set `MONGO_DB_NAME` when the MongoDB URI does not name the intended database. Once the frontend has a public HTTPS URL, set `CLIENT_URL` to that origin.
+Link one Vercel project to the repository root. The Vercel config builds React into `client/dist` for the CDN and rewrites browser routes to the React entry point. A catch-all function under `api/` sends API requests to the existing Express entry point in `server/index.ts`.
 
 Run `pnpm seed` against the dedicated demo database to populate the sample listings and accounts. The seed replaces demo listings and enquiries, so keep it separate from real data.
 
-Deploy the Vite frontend from `client`. Its Vercel configuration forwards `/api/*` to the demo backend and serves `index.html` for browser routes such as `/sign-in` and shared listing links. Set the backend's `CLIENT_URL` to the frontend origin. If deploying under different domains, update both Vercel configs to match.
+Configure `MONGO_URI` or the Atlas integration's `MONGODB_URI`, a sensitive `JWT_SECRET`, `NODE_ENV=production`, and `CLIENT_URL` set to the public HTTPS origin. Set `MONGO_DB_NAME` when the MongoDB URI does not name the intended database.
+
+Connect a [public Vercel Blob store](https://vercel.com/docs/vercel-blob/public-storage) to the project for production uploads. Vercel supplies `BLOB_READ_WRITE_TOKEN` to Express. The upload endpoint accepts JPG, PNG, WebP and AVIF images up to 2 MB.
 
 ## 🧪 Scripts
 

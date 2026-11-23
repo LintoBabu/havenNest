@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "pnpm --filter @havennest/server build:vercel && pnpm --filter @havennest/client build",
+  "outputDirectory": "client/dist",
+  "regions": ["bom1"],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/handler" },
+    { "source": "/:path((?!api(?:/|$)).*)", "destination": "/index.html" }
+  ]
+}

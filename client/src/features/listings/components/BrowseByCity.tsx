@@ -41,8 +41,10 @@ export function BrowseByCity() {
                   className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/10 to-transparent" />
-                <div className="absolute right-4 bottom-4 left-4 text-white">
-                  <p className={i === 0 ? "text-2xl font-semibold" : "text-lg font-semibold"}>{city}</p>
+                <div className="absolute inset-x-3 bottom-3 text-white sm:inset-x-4 sm:bottom-4">
+                  <p className={`wrap-anywhere font-semibold leading-tight ${i === 0 ? "text-base md:text-2xl" : "text-sm lg:text-lg"}`}>
+                    {city}
+                  </p>
                   <p className="text-sm text-white/80">{plural(count, "home")}</p>
                 </div>
               </Link>

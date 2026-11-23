@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from "express";
 import multer from "multer";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { httpError } from "../../utils/httpError.js";
-import { imageUpload, uploadToCloudinary } from "./upload.service.js";
+import { imageUpload, storeImage } from "./upload.service.js";
 
 /** Parses a single `image` field and turns multer errors into friendly 400s. */
 const parseImage: RequestHandler = (req, res, next) => {
@@ -20,6 +20,6 @@ export const uploadRoutes = Router();
 
 // POST /api/uploads  (multipart field "image") → { url }
 uploadRoutes.post("/", requireAuth, parseImage, async (req, res) => {
-  const url = await uploadToCloudinary(req.file!.buffer);
+  const url = await storeImage(req.file!);
   res.status(201).json({ url });
 });
